@@ -1,0 +1,2 @@
+-- Supabase seed data placeholder.
+-- Add SQL statements here to seed your local database on `supabase db reset`.
