@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mighty_rabbit/features/shell/placeholder_screen.dart';
-import 'package:mighty_rabbit/features/shell/shell_scaffold.dart';
+import 'package:tong_xi/features/shell/placeholder_screen.dart';
+import 'package:tong_xi/features/shell/shell_scaffold.dart';
 
 class AppRoutes {
   const AppRoutes._();

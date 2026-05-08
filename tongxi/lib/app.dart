@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/config/theme.dart';
-import 'package:mighty_rabbit/router/app_router.dart';
+import 'package:tong_xi/config/theme.dart';
+import 'package:tong_xi/router/app_router.dart';
 
-class MightyRabbitApp extends ConsumerWidget {
-  const MightyRabbitApp({super.key});
+class TongXiApp extends ConsumerWidget {
+  const TongXiApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
     return MaterialApp.router(
-      title: 'Mighty Rabbit',
+      title: '同席',
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,

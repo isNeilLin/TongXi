@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/app.dart';
-import 'package:mighty_rabbit/config/env.dart';
-import 'package:mighty_rabbit/core/supabase_client.dart';
+import 'package:tong_xi/app.dart';
+import 'package:tong_xi/config/env.dart';
+import 'package:tong_xi/core/supabase_client.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,5 +14,5 @@ Future<void> main() async {
 
   await initSupabase(url: Env.supabaseUrl, anonKey: Env.supabaseAnonKey);
 
-  runApp(const ProviderScope(child: MightyRabbitApp()));
+  runApp(const ProviderScope(child: TongXiApp()));
 }

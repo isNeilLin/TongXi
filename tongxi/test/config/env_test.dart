@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mighty_rabbit/config/env.dart';
+import 'package:tong_xi/config/env.dart';
 
 void main() {
   group('Env', () {

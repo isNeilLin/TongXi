@@ -1,6 +1,6 @@
-# mighty_rabbit
+# 同席 (TongXi)
 
-Mighty Rabbit: 读书活动发现+预告+沉淀
+同席 (TongXi): 读书活动发现+预告+沉淀
 
 ## Getting Started
 

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mighty_rabbit/features/shell/shell_scaffold.dart';
+import 'package:tong_xi/features/shell/shell_scaffold.dart';
 
 void main() {
   testWidgets('ShellScaffold shows 5 bottom nav items', (tester) async {
