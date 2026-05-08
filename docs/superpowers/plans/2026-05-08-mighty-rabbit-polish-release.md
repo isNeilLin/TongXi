@@ -1,4 +1,4 @@
-# Mighty Rabbit — 计划 8：打磨 + 发布 Implementation Plan
+# 同席 (TongXi) — 计划 8：打磨 + 发布 Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -33,7 +33,7 @@
 
 ```
 demo-01/
-├── mighty_rabbit/
+├── tongxi/
 │   ├── lib/
 │   │   ├── core/
 │   │   │   ├── analytics.dart                      # 新增：极简埋点单例
@@ -105,10 +105,10 @@ demo-01/
 ### Task 1: Apple Sign-In 集成
 
 **Files:**
-- Modify: `mighty_rabbit/pubspec.yaml`
-- Modify: `mighty_rabbit/ios/Runner/Runner.entitlements`
-- Modify: `mighty_rabbit/lib/features/auth/data/auth_repository.dart`
-- Modify: `mighty_rabbit/lib/features/auth/presentation/login_page.dart`
+- Modify: `tongxi/pubspec.yaml`
+- Modify: `tongxi/ios/Runner/Runner.entitlements`
+- Modify: `tongxi/lib/features/auth/data/auth_repository.dart`
+- Modify: `tongxi/lib/features/auth/presentation/login_page.dart`
 - Create: `docs/ops/apple-signin-setup.md`
 
 - [ ] **Step 1: 增加依赖**
@@ -125,18 +125,18 @@ dependencies:
 然后：
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter pub get
 ```
 
 - [ ] **Step 2: 开启 iOS capability**
 
-使用 Xcode 打开 `mighty_rabbit/ios/Runner.xcworkspace`：
+使用 Xcode 打开 `tongxi/ios/Runner.xcworkspace`：
 
 1. 选中 `Runner` target → Signing & Capabilities
 2. 点 `+ Capability` → 添加 `Sign in with Apple`
 
-确认 `mighty_rabbit/ios/Runner/Runner.entitlements` 文件包含：
+确认 `tongxi/ios/Runner/Runner.entitlements` 文件包含：
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -160,7 +160,7 @@ flutter pub get
 
 ## Apple Developer Portal
 
-1. Identifiers → 找到 `com.mightyrabbit.mightyRabbit` → 勾选 Sign In with Apple → Save
+1. Identifiers → 找到 `com.tongxi.mightyRabbit` → 勾选 Sign In with Apple → Save
 2. Keys → `+` 新增 Key → 勾选 Sign In with Apple → Configure → Primary App ID 选本 App → Save
 3. 下载 `.p8` 文件（只能下一次），记录 `Key ID`
 4. 记下 Team ID（右上角）
@@ -168,7 +168,7 @@ flutter pub get
 ## Supabase Console
 
 1. Authentication → Providers → Apple → Enabled
-2. `Services ID`：填 `com.mightyrabbit.mightyRabbit`
+2. `Services ID`：填 `com.tongxi.mightyRabbit`
 3. `Team ID`：上面记录的
 4. `Key ID`：上面记录的
 5. `Secret Key`：把 `.p8` 全文粘贴
@@ -243,13 +243,13 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 ```dart
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
-import 'package:mighty_rabbit/features/auth/data/auth_repository.dart';
+import 'package:tong_xi/features/auth/data/auth_repository.dart';
 ```
 
 - [ ] **Step 6: 验证分析**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze
 ```
 
@@ -259,8 +259,8 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/pubspec.yaml mighty_rabbit/ios/Runner/Runner.entitlements \
-  mighty_rabbit/lib/features/auth docs/ops/apple-signin-setup.md
+git add tongxi/pubspec.yaml tongxi/ios/Runner/Runner.entitlements \
+  tongxi/lib/features/auth docs/ops/apple-signin-setup.md
 git commit -m "feat(auth): add apple sign-in"
 ```
 
@@ -269,11 +269,11 @@ git commit -m "feat(auth): add apple sign-in"
 ### Task 2: Google Sign-In 集成
 
 **Files:**
-- Modify: `mighty_rabbit/pubspec.yaml`
-- Modify: `mighty_rabbit/ios/Runner/Info.plist`
-- Modify: `mighty_rabbit/lib/features/auth/data/auth_repository.dart`
-- Modify: `mighty_rabbit/lib/features/auth/presentation/login_page.dart`
-- Modify: `mighty_rabbit/lib/config/env.dart`
+- Modify: `tongxi/pubspec.yaml`
+- Modify: `tongxi/ios/Runner/Info.plist`
+- Modify: `tongxi/lib/features/auth/data/auth_repository.dart`
+- Modify: `tongxi/lib/features/auth/presentation/login_page.dart`
+- Modify: `tongxi/lib/config/env.dart`
 - Create: `docs/ops/google-signin-setup.md`
 
 - [ ] **Step 1: 增加依赖**
@@ -286,7 +286,7 @@ dependencies:
 ```
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter pub get
 ```
 
@@ -301,7 +301,7 @@ flutter pub get
 
 Debug：
 
-    cd mighty_rabbit/android && ./gradlew signingReport
+    cd tongxi/android && ./gradlew signingReport
 
 Release：拿出 keystore → `keytool -list -v -keystore mighty-rabbit.jks`。
 
@@ -310,8 +310,8 @@ Release：拿出 keystore → `keytool -list -v -keystore mighty-rabbit.jks`。
 ## google-services.json / GoogleService-Info.plist
 
 下载最新版（SHA 更新后必须重新下）：
-- Android: 放 `mighty_rabbit/android/app/google-services.json`
-- iOS: 放 `mighty_rabbit/ios/Runner/GoogleService-Info.plist`
+- Android: 放 `tongxi/android/app/google-services.json`
+- iOS: 放 `tongxi/ios/Runner/GoogleService-Info.plist`
 
 均已在 `.gitignore` 排除。
 
@@ -319,7 +319,7 @@ Release：拿出 keystore → `keytool -list -v -keystore mighty-rabbit.jks`。
 
 1. APIs & Services → Credentials
 2. 取到三个 Client ID：
-   - iOS（bundle id = com.mightyrabbit.mightyRabbit）
+   - iOS（bundle id = com.tongxi.mightyRabbit）
    - Android（SHA-1 绑定）
    - Web（Supabase 需要这个给 id_token 做 audience 校验）
 3. 记录 **Web Client ID**，后面 Supabase + Flutter 均用这个做 `serverClientId`
@@ -338,7 +338,7 @@ Android / iOS 真机 → LoginPage 点 "使用 Google 登录" → 选账号 → 
 
 - [ ] **Step 3: iOS URL scheme**
 
-编辑 `mighty_rabbit/ios/Runner/Info.plist`，在 `</dict>` 前新增（`REVERSED_CLIENT_ID` 从 `GoogleService-Info.plist` 里复制）：
+编辑 `tongxi/ios/Runner/Info.plist`，在 `</dict>` 前新增（`REVERSED_CLIENT_ID` 从 `GoogleService-Info.plist` 里复制）：
 
 ```xml
 <key>CFBundleURLTypes</key>
@@ -366,7 +366,7 @@ Android / iOS 真机 → LoginPage 点 "使用 Google 登录" → 选账号 → 
 
 ```dart
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:mighty_rabbit/config/env.dart';
+import 'package:tong_xi/config/env.dart';
 ```
 
 类内追加：
@@ -424,7 +424,7 @@ import 'package:mighty_rabbit/config/env.dart';
 - [ ] **Step 6: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze
 ```
 
@@ -434,8 +434,8 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/pubspec.yaml mighty_rabbit/ios/Runner/Info.plist \
-  mighty_rabbit/lib/features/auth mighty_rabbit/lib/config/env.dart \
+git add tongxi/pubspec.yaml tongxi/ios/Runner/Info.plist \
+  tongxi/lib/features/auth tongxi/lib/config/env.dart \
   docs/ops/google-signin-setup.md
 git commit -m "feat(auth): add google sign-in"
 ```
@@ -445,16 +445,16 @@ git commit -m "feat(auth): add google sign-in"
 ### Task 3: Deep links（/session/:id）
 
 **Files:**
-- Modify: `mighty_rabbit/ios/Runner/Runner.entitlements`
-- Modify: `mighty_rabbit/ios/Runner/Info.plist`
-- Modify: `mighty_rabbit/android/app/src/main/AndroidManifest.xml`
+- Modify: `tongxi/ios/Runner/Runner.entitlements`
+- Modify: `tongxi/ios/Runner/Info.plist`
+- Modify: `tongxi/android/app/src/main/AndroidManifest.xml`
 - Create: `docs/ops/deep-links-setup.md`
 
 - [ ] **Step 1: 确定域名与 scheme**
 
 产品使用：
-- 自定义 scheme（兜底）：`mightyrabbit://session/<id>`
-- 通用链接（iOS Universal Links / Android App Links）：`https://link.mightyrabbit.app/session/<id>`
+- 自定义 scheme（兜底）：`tongxi://session/<id>`
+- 通用链接（iOS Universal Links / Android App Links）：`https://link.tongxi.app/session/<id>`
 
 - [ ] **Step 2: iOS Associated Domains + 自定义 scheme**
 
@@ -463,7 +463,7 @@ git commit -m "feat(auth): add google sign-in"
 ```xml
 <key>com.apple.developer.associated-domains</key>
 <array>
-  <string>applinks:link.mightyrabbit.app</string>
+  <string>applinks:link.tongxi.app</string>
 </array>
 ```
 
@@ -472,15 +472,15 @@ git commit -m "feat(auth): add google sign-in"
 ```xml
 <dict>
   <key>CFBundleURLName</key>
-  <string>app.mightyrabbit.deeplink</string>
+  <string>app.tongxi.deeplink</string>
   <key>CFBundleURLSchemes</key>
-  <array><string>mightyrabbit</string></array>
+  <array><string>tongxi</string></array>
 </dict>
 ```
 
 - [ ] **Step 3: Android intent filter**
 
-在 `mighty_rabbit/android/app/src/main/AndroidManifest.xml` 的 `MainActivity` `<activity>` 段内增加：
+在 `tongxi/android/app/src/main/AndroidManifest.xml` 的 `MainActivity` `<activity>` 段内增加：
 
 ```xml
 <!-- App Links -->
@@ -489,7 +489,7 @@ git commit -m "feat(auth): add google sign-in"
     <category android:name="android.intent.category.DEFAULT" />
     <category android:name="android.intent.category.BROWSABLE" />
     <data android:scheme="https"
-          android:host="link.mightyrabbit.app" />
+          android:host="link.tongxi.app" />
 </intent-filter>
 
 <!-- 自定义 scheme（兜底） -->
@@ -497,7 +497,7 @@ git commit -m "feat(auth): add google sign-in"
     <action android:name="android.intent.action.VIEW" />
     <category android:name="android.intent.category.DEFAULT" />
     <category android:name="android.intent.category.BROWSABLE" />
-    <data android:scheme="mightyrabbit" />
+    <data android:scheme="tongxi" />
 </intent-filter>
 ```
 
@@ -512,19 +512,19 @@ git commit -m "feat(auth): add google sign-in"
 
 Authentication → URL Configuration → Redirect URLs 添加：
 
-    mightyrabbit://auth-callback
-    https://link.mightyrabbit.app/auth-callback
+    tongxi://auth-callback
+    https://link.tongxi.app/auth-callback
 
 ## apple-app-site-association
 
-在 `link.mightyrabbit.app` 根部署 `/.well-known/apple-app-site-association`（无 `.json` 后缀，`Content-Type: application/json`）：
+在 `link.tongxi.app` 根部署 `/.well-known/apple-app-site-association`（无 `.json` 后缀，`Content-Type: application/json`）：
 
     {
       "applinks": {
         "apps": [],
         "details": [
           {
-            "appID": "<TEAM_ID>.com.mightyrabbit.mightyRabbit",
+            "appID": "<TEAM_ID>.com.tongxi.mightyRabbit",
             "paths": ["/session/*", "/host/*", "/auth-callback"]
           }
         ]
@@ -539,15 +539,15 @@ Authentication → URL Configuration → Redirect URLs 添加：
       "relation": ["delegate_permission/common.handle_all_urls"],
       "target": {
         "namespace": "android_app",
-        "package_name": "com.mightyrabbit.mighty_rabbit",
+        "package_name": "com.tongxi.app",
         "sha256_cert_fingerprints": ["<release sha256>"]
       }
     }]
 
 ## 验证命令
 
-iOS：    xcrun simctl openurl booted "https://link.mightyrabbit.app/session/abc"
-Android: adb shell am start -W -a android.intent.action.VIEW -d "https://link.mightyrabbit.app/session/abc"
+iOS：    xcrun simctl openurl booted "https://link.tongxi.app/session/abc"
+Android: adb shell am start -W -a android.intent.action.VIEW -d "https://link.tongxi.app/session/abc"
 ````
 
 - [ ] **Step 5: go_router 兼容性检查**
@@ -557,8 +557,8 @@ go_router 已通过 `MaterialApp.router` 自动消费 `didPushRouteInformation`�
 - [ ] **Step 6: 手动验证冷启动深链**
 
 ```bash
-xcrun simctl openurl booted "mightyrabbit://session/<真实 session id>"
-adb shell am start -W -a android.intent.action.VIEW -d "mightyrabbit://session/<id>"
+xcrun simctl openurl booted "tongxi://session/<真实 session id>"
+adb shell am start -W -a android.intent.action.VIEW -d "tongxi://session/<id>"
 ```
 
 Expected：App 冷启动后直接停在该场次详情页。
@@ -567,8 +567,8 @@ Expected：App 冷启动后直接停在该场次详情页。
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/ios/Runner/Runner.entitlements mighty_rabbit/ios/Runner/Info.plist \
-  mighty_rabbit/android/app/src/main/AndroidManifest.xml \
+git add tongxi/ios/Runner/Runner.entitlements tongxi/ios/Runner/Info.plist \
+  tongxi/android/app/src/main/AndroidManifest.xml \
   docs/ops/deep-links-setup.md
 git commit -m "feat: configure deep links and universal links"
 ```
@@ -578,13 +578,13 @@ git commit -m "feat: configure deep links and universal links"
 ### Task 4: App 图标
 
 **Files:**
-- Modify: `mighty_rabbit/pubspec.yaml`
-- Create: `mighty_rabbit/assets/icon/icon.png`
-- Create: `mighty_rabbit/assets/icon/icon_foreground.png`
+- Modify: `tongxi/pubspec.yaml`
+- Create: `tongxi/assets/icon/icon.png`
+- Create: `tongxi/assets/icon/icon_foreground.png`
 
 - [ ] **Step 1: 放置占位图**
 
-在 `mighty_rabbit/assets/icon/` 下放：
+在 `tongxi/assets/icon/` 下放：
 - `icon.png`：1024x1024，方角，不透明背景
 - `icon_foreground.png`：1024x1024，中心 60% 可见，透明背景（Android adaptive）
 
@@ -615,7 +615,7 @@ flutter_launcher_icons:
 - [ ] **Step 3: 生成图标**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter pub get
 dart run flutter_launcher_icons
 ```
@@ -635,9 +635,9 @@ Expected：构建成功，模拟器打开看到新图标。
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/pubspec.yaml mighty_rabbit/assets/icon \
-  mighty_rabbit/android/app/src/main/res/mipmap* \
-  mighty_rabbit/ios/Runner/Assets.xcassets/AppIcon.appiconset
+git add tongxi/pubspec.yaml tongxi/assets/icon \
+  tongxi/android/app/src/main/res/mipmap* \
+  tongxi/ios/Runner/Assets.xcassets/AppIcon.appiconset
 git commit -m "feat: add launcher icons"
 ```
 
@@ -646,12 +646,12 @@ git commit -m "feat: add launcher icons"
 ### Task 5: 启动页
 
 **Files:**
-- Modify: `mighty_rabbit/pubspec.yaml`
-- Create: `mighty_rabbit/assets/splash/logo.png`
+- Modify: `tongxi/pubspec.yaml`
+- Create: `tongxi/assets/splash/logo.png`
 
 - [ ] **Step 1: 放置 logo**
 
-`mighty_rabbit/assets/splash/logo.png`：512x512 透明底品牌 logo。
+`tongxi/assets/splash/logo.png`：512x512 透明底品牌 logo。
 
 - [ ] **Step 2: 依赖 + 配置**
 
@@ -683,7 +683,7 @@ flutter_native_splash:
 - [ ] **Step 3: 生成**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter pub get
 dart run flutter_native_splash:create
 ```
@@ -702,11 +702,11 @@ Expected：冷启动短暂显示白/深色底 + logo 后进入 App。
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/pubspec.yaml mighty_rabbit/assets/splash \
-  mighty_rabbit/android/app/src/main/res \
-  mighty_rabbit/ios/Runner/Assets.xcassets \
-  mighty_rabbit/ios/Runner/Base.lproj/LaunchScreen.storyboard \
-  mighty_rabbit/ios/Runner/Info.plist
+git add tongxi/pubspec.yaml tongxi/assets/splash \
+  tongxi/android/app/src/main/res \
+  tongxi/ios/Runner/Assets.xcassets \
+  tongxi/ios/Runner/Base.lproj/LaunchScreen.storyboard \
+  tongxi/ios/Runner/Info.plist
 git commit -m "feat: add native splash screen"
 ```
 
@@ -715,23 +715,23 @@ git commit -m "feat: add native splash screen"
 ### Task 6: 统一 ErrorView / EmptyView 并全局替换
 
 **Files:**
-- Create: `mighty_rabbit/lib/core/widgets/error_view.dart`
-- Create: `mighty_rabbit/lib/core/widgets/empty_view.dart`
-- Create: `mighty_rabbit/test/core/widgets/error_view_test.dart`
-- Create: `mighty_rabbit/test/core/widgets/empty_view_test.dart`
-- Modify: `mighty_rabbit/lib/features/discover/presentation/discover_page.dart`
-- Modify: `mighty_rabbit/lib/features/search/presentation/search_page.dart`
-- Modify: `mighty_rabbit/lib/features/profile/presentation/host_profile_page.dart`
-- Modify: `mighty_rabbit/lib/features/profile/presentation/my_profile_page.dart`
+- Create: `tongxi/lib/core/widgets/error_view.dart`
+- Create: `tongxi/lib/core/widgets/empty_view.dart`
+- Create: `tongxi/test/core/widgets/error_view_test.dart`
+- Create: `tongxi/test/core/widgets/empty_view_test.dart`
+- Modify: `tongxi/lib/features/discover/presentation/discover_page.dart`
+- Modify: `tongxi/lib/features/search/presentation/search_page.dart`
+- Modify: `tongxi/lib/features/profile/presentation/host_profile_page.dart`
+- Modify: `tongxi/lib/features/profile/presentation/my_profile_page.dart`
 
 - [ ] **Step 1: 写测试**
 
-创建 `mighty_rabbit/test/core/widgets/empty_view_test.dart`：
+创建 `tongxi/test/core/widgets/empty_view_test.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mighty_rabbit/core/widgets/empty_view.dart';
+import 'package:tong_xi/core/widgets/empty_view.dart';
 
 void main() {
   testWidgets('EmptyView shows title and message', (tester) async {
@@ -759,12 +759,12 @@ void main() {
 }
 ```
 
-创建 `mighty_rabbit/test/core/widgets/error_view_test.dart`：
+创建 `tongxi/test/core/widgets/error_view_test.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mighty_rabbit/core/widgets/error_view.dart';
+import 'package:tong_xi/core/widgets/error_view.dart';
 
 void main() {
   testWidgets('ErrorView shows error and retry button', (tester) async {
@@ -787,7 +787,7 @@ void main() {
 - [ ] **Step 2: 跑测试确认失败**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter test test/core/widgets/
 ```
 
@@ -795,7 +795,7 @@ Expected: 编译失败，`EmptyView` / `ErrorView` 未定义。
 
 - [ ] **Step 3: 实现 EmptyView**
 
-创建 `mighty_rabbit/lib/core/widgets/empty_view.dart`：
+创建 `tongxi/lib/core/widgets/empty_view.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
@@ -854,7 +854,7 @@ class EmptyView extends StatelessWidget {
 
 - [ ] **Step 4: 实现 ErrorView**
 
-创建 `mighty_rabbit/lib/core/widgets/error_view.dart`：
+创建 `tongxi/lib/core/widgets/error_view.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
@@ -921,8 +921,8 @@ Expected: `All tests passed!`
 在 `lib/features/discover/presentation/discover_page.dart` 顶部 import：
 
 ```dart
-import 'package:mighty_rabbit/core/widgets/error_view.dart';
-import 'package:mighty_rabbit/core/widgets/empty_view.dart';
+import 'package:tong_xi/core/widgets/error_view.dart';
+import 'package:tong_xi/core/widgets/empty_view.dart';
 ```
 
 把原 `sessionsAsync.when(error: (e, _) => Text('加载失败：$e'), ...)` 改为：
@@ -968,7 +968,7 @@ error: (e, _) => ErrorView(
 - [ ] **Step 10: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze
 flutter test
 ```
@@ -979,9 +979,9 @@ Expected: 全绿。
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/core/widgets mighty_rabbit/test/core/widgets \
-  mighty_rabbit/lib/features/discover mighty_rabbit/lib/features/search \
-  mighty_rabbit/lib/features/profile
+git add tongxi/lib/core/widgets tongxi/test/core/widgets \
+  tongxi/lib/features/discover tongxi/lib/features/search \
+  tongxi/lib/features/profile
 git commit -m "feat(ui): unify error and empty views across pages"
 ```
 
@@ -990,16 +990,16 @@ git commit -m "feat(ui): unify error and empty views across pages"
 ### Task 7: Accessibility pass
 
 **Files:**
-- Modify: `mighty_rabbit/lib/features/*/presentation/*.dart`（IconButton、网络图、avatar）
-- Modify: `mighty_rabbit/lib/app.dart`
-- Create: `mighty_rabbit/test/a11y/semantics_test.dart`
+- Modify: `tongxi/lib/features/*/presentation/*.dart`（IconButton、网络图、avatar）
+- Modify: `tongxi/lib/app.dart`
+- Create: `tongxi/test/a11y/semantics_test.dart`
 
 - [ ] **Step 1: IconButton semantic label 审计**
 
 全项目搜索：
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 grep -rn "IconButton(" lib/ | grep -v "tooltip"
 ```
 
@@ -1072,7 +1072,7 @@ return MaterialApp.router(
 
 - [ ] **Step 5: Semantics 回归测试**
 
-创建 `mighty_rabbit/test/a11y/semantics_test.dart`：
+创建 `tongxi/test/a11y/semantics_test.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
@@ -1114,7 +1114,7 @@ Expected: 全绿。
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib mighty_rabbit/test/a11y
+git add tongxi/lib tongxi/test/a11y
 git commit -m "feat(a11y): add semantic labels and clamp text scaler"
 ```
 
@@ -1124,8 +1124,8 @@ git commit -m "feat(a11y): add semantic labels and clamp text scaler"
 
 **Files:**
 - Create: `supabase/migrations/20260710000001_events.sql`
-- Create: `mighty_rabbit/lib/core/analytics.dart`
-- Create: `mighty_rabbit/test/core/analytics_test.dart`
+- Create: `tongxi/lib/core/analytics.dart`
+- Create: `tongxi/test/core/analytics_test.dart`
 - Modify: 各业务 controller / page 插入 `Analytics.instance.track(...)`
 
 - [ ] **Step 1: 写 migration**
@@ -1166,11 +1166,11 @@ Expected：events 表存在；`events_insert_self` policy 存在。
 
 - [ ] **Step 3: 写 Analytics 测试（Fake client）**
 
-创建 `mighty_rabbit/test/core/analytics_test.dart`：
+创建 `tongxi/test/core/analytics_test.dart`：
 
 ```dart
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mighty_rabbit/core/analytics.dart';
+import 'package:tong_xi/core/analytics.dart';
 
 void main() {
   group('Analytics', () {
@@ -1193,11 +1193,11 @@ void main() {
 
 - [ ] **Step 4: 实现 analytics.dart**
 
-创建 `mighty_rabbit/lib/core/analytics.dart`：
+创建 `tongxi/lib/core/analytics.dart`：
 
 ```dart
 import 'dart:async';
-import 'package:mighty_rabbit/core/supabase_client.dart';
+import 'package:tong_xi/core/supabase_client.dart';
 
 typedef AnalyticsSink = FutureOr<void> Function(Map<String, dynamic> row);
 
@@ -1262,7 +1262,7 @@ void initState() {
 - [ ] **Step 6: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze
 flutter test test/core/analytics_test.dart
 ```
@@ -1274,9 +1274,9 @@ Expected: 全绿。
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
 git add supabase/migrations/20260710000001_events.sql \
-  mighty_rabbit/lib/core/analytics.dart \
-  mighty_rabbit/test/core/analytics_test.dart \
-  mighty_rabbit/lib/features
+  tongxi/lib/core/analytics.dart \
+  tongxi/test/core/analytics_test.dart \
+  tongxi/lib/features
 git commit -m "feat(analytics): add events table and minimal tracking"
 ```
 
@@ -1285,9 +1285,9 @@ git commit -m "feat(analytics): add events table and minimal tracking"
 ### Task 9: Sentry 崩溃上报
 
 **Files:**
-- Modify: `mighty_rabbit/pubspec.yaml`
-- Modify: `mighty_rabbit/lib/config/env.dart`
-- Modify: `mighty_rabbit/lib/main.dart`
+- Modify: `tongxi/pubspec.yaml`
+- Modify: `tongxi/lib/config/env.dart`
+- Modify: `tongxi/lib/main.dart`
 
 - [ ] **Step 1: 依赖**
 
@@ -1299,7 +1299,7 @@ dependencies:
 ```
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter pub get
 ```
 
@@ -1320,9 +1320,9 @@ flutter pub get
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/app.dart';
-import 'package:mighty_rabbit/config/env.dart';
-import 'package:mighty_rabbit/core/supabase_client.dart';
+import 'package:tong_xi/app.dart';
+import 'package:tong_xi/config/env.dart';
+import 'package:tong_xi/core/supabase_client.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 Future<void> main() async {
@@ -1343,7 +1343,7 @@ Future<void> main() async {
       options.sendDefaultPii = false;
     },
     appRunner: () =>
-        runApp(const ProviderScope(child: MightyRabbitApp())),
+        runApp(const ProviderScope(child: TongXiApp())),
   );
 }
 ```
@@ -1375,7 +1375,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/pubspec.yaml mighty_rabbit/lib/config/env.dart mighty_rabbit/lib/main.dart
+git add tongxi/pubspec.yaml tongxi/lib/config/env.dart tongxi/lib/main.dart
 git commit -m "feat: integrate sentry crash reporting"
 ```
 
@@ -1385,10 +1385,10 @@ git commit -m "feat: integrate sentry crash reporting"
 
 **Files:**
 - Create: `supabase/migrations/20260710000002_reports.sql`
-- Create: `mighty_rabbit/lib/features/moderation/data/report_repository.dart`
-- Create: `mighty_rabbit/lib/features/moderation/presentation/report_dialog.dart`
-- Modify: `mighty_rabbit/lib/features/session/presentation/session_detail_page.dart`
-- Modify: `mighty_rabbit/lib/features/session/presentation/widgets/comment_list.dart`
+- Create: `tongxi/lib/features/moderation/data/report_repository.dart`
+- Create: `tongxi/lib/features/moderation/presentation/report_dialog.dart`
+- Modify: `tongxi/lib/features/session/presentation/session_detail_page.dart`
+- Modify: `tongxi/lib/features/session/presentation/widgets/comment_list.dart`
 - Create: `docs/ops/moderation.md`
 
 - [ ] **Step 1: 写 migration**
@@ -1438,11 +1438,11 @@ Expected: `reports` 表 + `reports_insert_self` policy。
 
 - [ ] **Step 3: ReportRepository**
 
-创建 `mighty_rabbit/lib/features/moderation/data/report_repository.dart`：
+创建 `tongxi/lib/features/moderation/data/report_repository.dart`：
 
 ```dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/core/supabase_client.dart';
+import 'package:tong_xi/core/supabase_client.dart';
 
 enum ReportTargetType { session, comment }
 
@@ -1485,12 +1485,12 @@ final reportRepositoryProvider =
 
 - [ ] **Step 4: ReportDialog**
 
-创建 `mighty_rabbit/lib/features/moderation/presentation/report_dialog.dart`：
+创建 `tongxi/lib/features/moderation/presentation/report_dialog.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/features/moderation/data/report_repository.dart';
+import 'package:tong_xi/features/moderation/data/report_repository.dart';
 
 class ReportDialog extends ConsumerStatefulWidget {
   const ReportDialog({
@@ -1695,7 +1695,7 @@ MVP 阶段举报不做 App 内审核台，管理员使用 `service_role` key 直
 - [ ] **Step 8: 验证分析**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze
 ```
 
@@ -1706,8 +1706,8 @@ Expected: `No issues found!`
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
 git add supabase/migrations/20260710000002_reports.sql \
-  mighty_rabbit/lib/features/moderation \
-  mighty_rabbit/lib/features/session \
+  tongxi/lib/features/moderation \
+  tongxi/lib/features/session \
   docs/ops/moderation.md
 git commit -m "feat(moderation): add reports table, report dialog, and admin sql"
 ```
@@ -1717,12 +1717,12 @@ git commit -m "feat(moderation): add reports table, report dialog, and admin sql
 ### Task 11: Privacy Policy + Terms of Service
 
 **Files:**
-- Create: `mighty_rabbit/assets/docs/privacy.md`
-- Create: `mighty_rabbit/assets/docs/terms.md`
-- Modify: `mighty_rabbit/pubspec.yaml`（添加 flutter_markdown + 资源声明）
-- Create: `mighty_rabbit/lib/features/legal/presentation/legal_page.dart`
-- Modify: `mighty_rabbit/lib/router/app_router.dart`
-- Modify: `mighty_rabbit/lib/features/profile/presentation/my_profile_page.dart`
+- Create: `tongxi/assets/docs/privacy.md`
+- Create: `tongxi/assets/docs/terms.md`
+- Modify: `tongxi/pubspec.yaml`（添加 flutter_markdown + 资源声明）
+- Create: `tongxi/lib/features/legal/presentation/legal_page.dart`
+- Modify: `tongxi/lib/router/app_router.dart`
+- Modify: `tongxi/lib/features/profile/presentation/my_profile_page.dart`
 
 - [ ] **Step 1: 依赖 + 资源声明**
 
@@ -1745,14 +1745,14 @@ flutter:
 
 - [ ] **Step 2: 写占位隐私 / 条款**
 
-创建 `mighty_rabbit/assets/docs/privacy.md`：
+创建 `tongxi/assets/docs/privacy.md`：
 
 ```markdown
 # 隐私政策
 
 **最后更新：2026-05-08**
 
-Mighty Rabbit（"我们"）尊重并保护每一位用户（"你"）的个人隐私。本政策说明我们如何收集、使用、存储和保护你的信息。
+同席 (TongXi)（"我们"）尊重并保护每一位用户（"你"）的个人隐私。本政策说明我们如何收集、使用、存储和保护你的信息。
 
 ## 1. 收集的信息
 
@@ -1776,26 +1776,26 @@ Mighty Rabbit（"我们"）尊重并保护每一位用户（"你"）的个人隐
 ## 4. 你的权利
 
 - 查看 / 修改 / 删除你的资料（App 内"我的 → 编辑资料"）
-- 注销账号（请发邮件至 privacy@mightyrabbit.app）
+- 注销账号（请发邮件至 privacy@tongxi.app）
 - 撤回通知授权（系统设置）
 
 ## 5. 联系我们
 
-如对本政策有疑问，发邮件至 privacy@mightyrabbit.app。
+如对本政策有疑问，发邮件至 privacy@tongxi.app。
 
 ---
 
 > 注：本文为 MVP 占位版本，正式发版前须由法务审核。
 ```
 
-创建 `mighty_rabbit/assets/docs/terms.md`：
+创建 `tongxi/assets/docs/terms.md`：
 
 ```markdown
 # 用户协议
 
 **最后更新：2026-05-08**
 
-欢迎使用 Mighty Rabbit。使用前请阅读并同意以下条款。
+欢迎使用 同席 (TongXi)。使用前请阅读并同意以下条款。
 
 ## 1. 账号
 
@@ -1816,7 +1816,7 @@ Mighty Rabbit（"我们"）尊重并保护每一位用户（"你"）的个人隐
 
 ## 3. 版权责任
 
-**主讲人对其分享内容的版权承担全部责任。** 平台仅提供活动组织工具，不对主讲内容做事前审查。权利人发现侵权可通过 App 内"举报"或邮件 copyright@mightyrabbit.app 举证投诉。
+**主讲人对其分享内容的版权承担全部责任。** 平台仅提供活动组织工具，不对主讲内容做事前审查。权利人发现侵权可通过 App 内"举报"或邮件 copyright@tongxi.app 举证投诉。
 
 ## 4. 外部会议室
 
@@ -1833,8 +1833,8 @@ MVP 阶段场次在第三方会议室（腾讯会议 / Google Meet 等）进行�
 
 ## 7. 联系
 
-- 合规：legal@mightyrabbit.app
-- 举报：report@mightyrabbit.app
+- 合规：legal@tongxi.app
+- 举报：report@tongxi.app
 
 ---
 
@@ -1843,7 +1843,7 @@ MVP 阶段场次在第三方会议室（腾讯会议 / Google Meet 等）进行�
 
 - [ ] **Step 3: LegalPage**
 
-创建 `mighty_rabbit/lib/features/legal/presentation/legal_page.dart`：
+创建 `tongxi/lib/features/legal/presentation/legal_page.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
@@ -1930,7 +1930,7 @@ ListTile(
 - [ ] **Step 6: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter pub get
 flutter analyze
 ```
@@ -1941,9 +1941,9 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/pubspec.yaml mighty_rabbit/assets/docs \
-  mighty_rabbit/lib/features/legal mighty_rabbit/lib/router \
-  mighty_rabbit/lib/features/profile
+git add tongxi/pubspec.yaml tongxi/assets/docs \
+  tongxi/lib/features/legal tongxi/lib/router \
+  tongxi/lib/features/profile
 git commit -m "feat(legal): add privacy policy and terms of service"
 ```
 
@@ -1952,10 +1952,10 @@ git commit -m "feat(legal): add privacy policy and terms of service"
 ### Task 12: 关于页
 
 **Files:**
-- Modify: `mighty_rabbit/pubspec.yaml`
-- Create: `mighty_rabbit/lib/features/about/presentation/about_page.dart`
-- Modify: `mighty_rabbit/lib/router/app_router.dart`
-- Modify: `mighty_rabbit/lib/features/profile/presentation/my_profile_page.dart`
+- Modify: `tongxi/pubspec.yaml`
+- Create: `tongxi/lib/features/about/presentation/about_page.dart`
+- Modify: `tongxi/lib/router/app_router.dart`
+- Modify: `tongxi/lib/features/profile/presentation/my_profile_page.dart`
 
 - [ ] **Step 1: 依赖**
 
@@ -1967,13 +1967,13 @@ dependencies:
 ```
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter pub get
 ```
 
 - [ ] **Step 2: AboutPage**
 
-创建 `mighty_rabbit/lib/features/about/presentation/about_page.dart`：
+创建 `tongxi/lib/features/about/presentation/about_page.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
@@ -2005,7 +2005,7 @@ class AboutPage extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Center(
-                child: Text('Mighty Rabbit',
+                child: Text('同席 (TongXi)',
                     style: Theme.of(context).textTheme.headlineSmall),
               ),
               const SizedBox(height: 4),
@@ -2017,7 +2017,7 @@ class AboutPage extends StatelessWidget {
               const ListTile(
                 leading: Icon(Icons.mail_outline),
                 title: Text('联系我们'),
-                subtitle: Text('hello@mightyrabbit.app'),
+                subtitle: Text('hello@tongxi.app'),
               ),
               ListTile(
                 leading: const Icon(Icons.gavel_outlined),
@@ -2025,7 +2025,7 @@ class AboutPage extends StatelessWidget {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => showLicensePage(
                   context: context,
-                  applicationName: 'Mighty Rabbit',
+                  applicationName: '同席 (TongXi)',
                   applicationVersion: '${info.version} (${info.buildNumber})',
                 ),
               ),
@@ -2059,7 +2059,7 @@ GoRoute(path: AppRoutes.about, builder: (_, __) => const AboutPage()),
 ```dart
 ListTile(
   leading: const Icon(Icons.info_outline),
-  title: const Text('关于 Mighty Rabbit'),
+  title: const Text('关于 同席 (TongXi)'),
   trailing: const Icon(Icons.chevron_right),
   onTap: () => context.push('/about'),
 ),
@@ -2068,7 +2068,7 @@ ListTile(
 - [ ] **Step 5: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze
 ```
 
@@ -2078,8 +2078,8 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/pubspec.yaml mighty_rabbit/lib/features/about \
-  mighty_rabbit/lib/router mighty_rabbit/lib/features/profile
+git add tongxi/pubspec.yaml tongxi/lib/features/about \
+  tongxi/lib/router tongxi/lib/features/profile
 git commit -m "feat: add about page with version and licenses"
 ```
 
@@ -2088,14 +2088,14 @@ git commit -m "feat: add about page with version and licenses"
 ### Task 13: iOS Fastlane
 
 **Files:**
-- Create: `mighty_rabbit/ios/fastlane/Fastfile`
-- Create: `mighty_rabbit/ios/fastlane/Appfile`
-- Create: `mighty_rabbit/ios/fastlane/Matchfile`
-- Create: `mighty_rabbit/ios/Gemfile`
+- Create: `tongxi/ios/fastlane/Fastfile`
+- Create: `tongxi/ios/fastlane/Appfile`
+- Create: `tongxi/ios/fastlane/Matchfile`
+- Create: `tongxi/ios/Gemfile`
 
 - [ ] **Step 1: Gemfile**
 
-创建 `mighty_rabbit/ios/Gemfile`：
+创建 `tongxi/ios/Gemfile`：
 
 ```ruby
 source "https://rubygems.org"
@@ -2107,16 +2107,16 @@ gem "cocoapods"
 本地：
 
 ```bash
-cd mighty_rabbit/ios
+cd tongxi/ios
 bundle install
 ```
 
 - [ ] **Step 2: Appfile**
 
-创建 `mighty_rabbit/ios/fastlane/Appfile`：
+创建 `tongxi/ios/fastlane/Appfile`：
 
 ```ruby
-app_identifier("com.mightyrabbit.mightyRabbit")
+app_identifier("com.tongxi.mightyRabbit")
 apple_id(ENV["APPLE_ID"])
 team_id(ENV["APPLE_TEAM_ID"])
 itc_team_id(ENV["APPLE_ITC_TEAM_ID"])
@@ -2124,19 +2124,19 @@ itc_team_id(ENV["APPLE_ITC_TEAM_ID"])
 
 - [ ] **Step 3: Matchfile**
 
-创建 `mighty_rabbit/ios/fastlane/Matchfile`：
+创建 `tongxi/ios/fastlane/Matchfile`：
 
 ```ruby
-git_url(ENV["MATCH_GIT_URL"])       # 私有仓库（如 git@github.com:mightyrabbit/certs.git）
+git_url(ENV["MATCH_GIT_URL"])       # 私有仓库（如 git@github.com:tongxi/certs.git）
 storage_mode("git")
 type("appstore")
-app_identifier(["com.mightyrabbit.mightyRabbit"])
+app_identifier(["com.tongxi.mightyRabbit"])
 username(ENV["APPLE_ID"])
 ```
 
 - [ ] **Step 4: Fastfile**
 
-创建 `mighty_rabbit/ios/fastlane/Fastfile`：
+创建 `tongxi/ios/fastlane/Fastfile`：
 
 ```ruby
 default_platform(:ios)
@@ -2207,7 +2207,7 @@ end
 - [ ] **Step 5: 本地 dry-run**
 
 ```bash
-cd mighty_rabbit/ios
+cd tongxi/ios
 bundle exec fastlane lanes
 ```
 
@@ -2217,7 +2217,7 @@ Expected：列出 `beta` / `release` 两条 lane。
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/ios/fastlane mighty_rabbit/ios/Gemfile
+git add tongxi/ios/fastlane tongxi/ios/Gemfile
 git commit -m "build(ios): add fastlane beta and release lanes"
 ```
 
@@ -2226,13 +2226,13 @@ git commit -m "build(ios): add fastlane beta and release lanes"
 ### Task 14: Android Fastlane
 
 **Files:**
-- Create: `mighty_rabbit/android/fastlane/Fastfile`
-- Create: `mighty_rabbit/android/fastlane/Appfile`
-- Create: `mighty_rabbit/android/Gemfile`
+- Create: `tongxi/android/fastlane/Fastfile`
+- Create: `tongxi/android/fastlane/Appfile`
+- Create: `tongxi/android/Gemfile`
 
 - [ ] **Step 1: Gemfile**
 
-创建 `mighty_rabbit/android/Gemfile`：
+创建 `tongxi/android/Gemfile`：
 
 ```ruby
 source "https://rubygems.org"
@@ -2241,24 +2241,24 @@ gem "fastlane", "~> 2.220"
 ```
 
 ```bash
-cd mighty_rabbit/android
+cd tongxi/android
 bundle install
 ```
 
 - [ ] **Step 2: Appfile**
 
-创建 `mighty_rabbit/android/fastlane/Appfile`：
+创建 `tongxi/android/fastlane/Appfile`：
 
 ```ruby
 json_key_file(ENV["ANDROID_SERVICE_ACCOUNT_JSON_PATH"] || "./service-account.json")
-package_name("com.mightyrabbit.mighty_rabbit")
+package_name("com.tongxi.app")
 ```
 
 > service account JSON 从 Google Cloud Console → IAM & Admin → Service Accounts 下载；在 Play Console → 设置 → API 访问 绑定此账号并授予 "发布管理员" 权限。CI 里通过 secret 写文件。
 
 - [ ] **Step 3: Fastfile**
 
-创建 `mighty_rabbit/android/fastlane/Fastfile`：
+创建 `tongxi/android/fastlane/Fastfile`：
 
 ```ruby
 default_platform(:android)
@@ -2296,7 +2296,7 @@ end
 - [ ] **Step 4: 本地验证**
 
 ```bash
-cd mighty_rabbit/android
+cd tongxi/android
 bundle exec fastlane lanes
 ```
 
@@ -2306,7 +2306,7 @@ Expected：列出 `beta` / `release`。
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/android/fastlane mighty_rabbit/android/Gemfile
+git add tongxi/android/fastlane tongxi/android/Gemfile
 git commit -m "build(android): add fastlane beta and release lanes"
 ```
 
@@ -2336,7 +2336,7 @@ jobs:
     runs-on: macos-14
     defaults:
       run:
-        working-directory: mighty_rabbit
+        working-directory: tongxi
     steps:
       - uses: actions/checkout@v4
 
@@ -2350,7 +2350,7 @@ jobs:
         with:
           ruby-version: "3.2"
           bundler-cache: true
-          working-directory: mighty_rabbit/ios
+          working-directory: tongxi/ios
 
       - name: Write GoogleService-Info.plist
         run: echo "$GOOGLE_SERVICE_INFO_PLIST" | base64 -d > ios/Runner/GoogleService-Info.plist
@@ -2370,7 +2370,7 @@ jobs:
             --dart-define=APP_ENV=production
 
       - name: Fastlane beta
-        working-directory: mighty_rabbit/ios
+        working-directory: tongxi/ios
         env:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
@@ -2390,7 +2390,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: mighty_rabbit
+        working-directory: tongxi
     steps:
       - uses: actions/checkout@v4
 
@@ -2409,7 +2409,7 @@ jobs:
         with:
           ruby-version: "3.2"
           bundler-cache: true
-          working-directory: mighty_rabbit/android
+          working-directory: tongxi/android
 
       - name: Write keystore
         run: echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/release.jks
@@ -2448,7 +2448,7 @@ jobs:
             --dart-define=APP_ENV=production
 
       - name: Fastlane beta
-        working-directory: mighty_rabbit/android
+        working-directory: tongxi/android
         env:
           ANDROID_SERVICE_ACCOUNT_JSON_PATH: ./service-account.json
         run: bundle exec fastlane beta
@@ -2531,7 +2531,7 @@ git tag -d v0.0.1-dry
 
 ## 名称（30 字）
 
-Mighty Rabbit：读书活动
+同席 (TongXi)：读书活动
 
 ## 副标题（30 字）
 
@@ -2543,7 +2543,7 @@ Mighty Rabbit：读书活动
 
 ## 描述（4000 字）
 
-Mighty Rabbit 是一个由用户自发组织、以"主讲人在特定时间讲某本书"为核心内容的读书活动平台。
+同席 (TongXi) 是一个由用户自发组织、以"主讲人在特定时间讲某本书"为核心内容的读书活动平台。
 
 你可以：
 - 发现 —— 每天推送近 7 天的读书直播预告，按书籍分类浏览
@@ -2561,15 +2561,15 @@ Mighty Rabbit 是一个由用户自发组织、以"主讲人在特定时间讲�
 
 ## 支持 URL
 
-https://mightyrabbit.app/support
+https://tongxi.app/support
 
 ## 隐私政策 URL
 
-https://mightyrabbit.app/privacy
+https://tongxi.app/privacy
 
 ## 营销 URL（可选）
 
-https://mightyrabbit.app
+https://tongxi.app
 
 ## 分级
 
@@ -2642,7 +2642,7 @@ git commit -m "docs: add app store connect metadata template"
 
 ## 应用名称（30 字）
 
-Mighty Rabbit：读书活动
+同席 (TongXi)：读书活动
 
 ## 简短描述（80 字）
 
@@ -2650,7 +2650,7 @@ Mighty Rabbit：读书活动
 
 ## 完整描述（4000 字）
 
-Mighty Rabbit 是以"主讲人在特定时间讲某本书"为核心的线上读书活动平台。
+同席 (TongXi) 是以"主讲人在特定时间讲某本书"为核心的线上读书活动平台。
 
 【核心能力】
 - 发现：每天的读书直播预告，按小说 / 社科 / 商业 / 技术 / 人文 / 诗歌 / 科普 / 其他 8 大分类
@@ -2664,7 +2664,7 @@ Mighty Rabbit 是以"主讲人在特定时间讲某本书"为核心的线上读�
 - 喜欢听讲书但来不及看完原书的上班族
 
 【关于版权】
-本 App 不托管任何图书内容，不替代阅读器。主讲人对其分享内容的版权承担全部责任，如有侵权可在 App 内举报或邮件 copyright@mightyrabbit.app。
+本 App 不托管任何图书内容，不替代阅读器。主讲人对其分享内容的版权承担全部责任，如有侵权可在 App 内举报或邮件 copyright@tongxi.app。
 
 ## 图形资产
 
@@ -2722,9 +2722,9 @@ Mighty Rabbit 是以"主讲人在特定时间讲某本书"为核心的线上读�
 
 ## 联系方式
 
-- 邮箱：hello@mightyrabbit.app
-- 网址：https://mightyrabbit.app
-- 隐私政策：https://mightyrabbit.app/privacy
+- 邮箱：hello@tongxi.app
+- 网址：https://tongxi.app
+- 隐私政策：https://tongxi.app/privacy
 ````
 
 - [ ] **Step 2: Commit**
@@ -2747,13 +2747,13 @@ git commit -m "docs: add play console metadata template"
 创建 `docs/release-checklist.md`：
 
 ````markdown
-# Mighty Rabbit 发版检查清单
+# 同席 (TongXi) 发版检查清单
 
 每次发版前，按顺序逐项打勾。新手操作至少 2 人交叉 review。
 
 ## 1. 版本 & 产物
 
-- [ ] `mighty_rabbit/pubspec.yaml` 的 `version:` +1（语义化：`MAJOR.MINOR.PATCH+BUILD`）
+- [ ] `tongxi/pubspec.yaml` 的 `version:` +1（语义化：`MAJOR.MINOR.PATCH+BUILD`）
 - [ ] 更新 `docs/store/appstore-metadata.md` 的 "What's New" 段
 - [ ] 更新 `docs/store/playstore-metadata.md` 的 "新版本说明" 段
 - [ ] 仓库根 `CHANGELOG.md` 追加本版条目（如无则新建）
@@ -2780,9 +2780,9 @@ git commit -m "docs: add play console metadata template"
 - [ ] Supabase 生产项目的 `migrations` 已 apply 到最新
 - [ ] RLS 策略在生产已验证（`select rowsecurity from pg_tables where schemaname='public'` 全 `t`）
 - [ ] Auth Providers：Phone / Apple / Google 均 Enabled
-- [ ] Redirect URLs 包含 `mightyrabbit://auth-callback` 与 `https://link.mightyrabbit.app/auth-callback`
+- [ ] Redirect URLs 包含 `tongxi://auth-callback` 与 `https://link.tongxi.app/auth-callback`
 - [ ] Edge Functions（推送）部署最新版 + 环境变量 OK
-- [ ] `link.mightyrabbit.app` 的 `apple-app-site-association` / `assetlinks.json` 可访问且内容正确
+- [ ] `link.tongxi.app` 的 `apple-app-site-association` / `assetlinks.json` 可访问且内容正确
 
 ## 5. 发布流水线
 
@@ -2796,7 +2796,7 @@ git commit -m "docs: add play console metadata template"
 - [ ] iOS 真机装最新 TestFlight 构建，过黄金路径（发现 → 预约 → 加日历 → 入会 → 打分 → 看回放 → 关注 → 收推送）
 - [ ] Android 真机装最新 Play Internal 构建，同上
 - [ ] Apple / Google 登录均成功
-- [ ] 深链 `https://link.mightyrabbit.app/session/<id>` 直接打开 App 到对应页
+- [ ] 深链 `https://link.tongxi.app/session/<id>` 直接打开 App 到对应页
 - [ ] 推送到达率抽样 ≥ 80%（内部 5 人各触发 5 次）
 - [ ] Sentry 无 P0 崩溃
 - [ ] Analytics `events` 表有对应打点流入
@@ -2837,12 +2837,12 @@ git commit -m "docs: add release checklist"
 
 ### 功能性
 
-- [ ] `flutter analyze` 在 `mighty_rabbit/` 下无任何警告或错误
+- [ ] `flutter analyze` 在 `tongxi/` 下无任何警告或错误
 - [ ] `flutter test` 全绿，含 Task 6 / Task 7 / Task 8 新增测试
 - [ ] 真机 iOS：Apple Sign-In 走通 → 回到 `/discover`
 - [ ] 真机 Android：Google Sign-In 走通 → 回到 `/discover`
-- [ ] `xcrun simctl openurl booted "mightyrabbit://session/<id>"` 冷启后停在场次页
-- [ ] `adb shell am start -a VIEW -d "mightyrabbit://session/<id>"` 同上
+- [ ] `xcrun simctl openurl booted "tongxi://session/<id>"` 冷启后停在场次页
+- [ ] `adb shell am start -a VIEW -d "tongxi://session/<id>"` 同上
 - [ ] 新图标 + 启动页在 iOS / Android 真机均生效
 - [ ] Discover / Search / HostProfile / MyProfile 的空态/错态均由 `EmptyView` / `ErrorView` 渲染
 - [ ] 关闭动态字号后 UI 布局不崩（`MediaQuery.textScaler` 被 clamp 到 1.6）
@@ -2882,7 +2882,7 @@ git commit -m "docs: add release checklist"
 6. 进入任一场次详情 → 右上菜单 → "举报场次" → 选理由 → 提交 → Snackbar "已收到举报"；SQL 查 `select * from reports order by created_at desc limit 1` 看到记录
 7. 长按任一评论 → 弹底部菜单 → "举报此评论" → 提交 → 同上
 8. 点 `/me/隐私政策` → Markdown 正文渲染正常，链接可点
-9. 点 `/me/关于 Mighty Rabbit` → 版本号显示正确（来自 `pubspec.yaml`）
+9. 点 `/me/关于 同席 (TongXi)` → 版本号显示正确（来自 `pubspec.yaml`）
 10. 系统字号拉到最大 → 所有页面无裁切 / 不可见区域
 11. 设置端点切到生产 + Sentry DSN 正确 → 制造一次崩溃 → Sentry Dashboard 30s 内可见
 

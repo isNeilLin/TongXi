@@ -1,4 +1,4 @@
-# Mighty Rabbit — 计划 6：评分 + 评论 Implementation Plan
+# 同席 (TongXi) — 计划 6：评分 + 评论 Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -38,7 +38,7 @@ demo-01/
 ├── supabase/
 │   └── migrations/
 │       └── 20260615000001_host_rating_rpc.sql      # get_host_rating RPC
-└── mighty_rabbit/
+└── tongxi/
     ├── lib/
     │   └── features/
     │       ├── rating/
@@ -178,16 +178,16 @@ git commit -m "feat(db): add get_host_rating rpc for weighted average"
 ### Task 2: RatingModel + 单元测试
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/rating/data/rating_model.dart`
-- Create: `mighty_rabbit/test/features/rating/data/rating_model_test.dart`
+- Create: `tongxi/lib/features/rating/data/rating_model.dart`
+- Create: `tongxi/test/features/rating/data/rating_model_test.dart`
 
 - [ ] **Step 1: 先写测试**
 
-创建 `mighty_rabbit/test/features/rating/data/rating_model_test.dart`：
+创建 `tongxi/test/features/rating/data/rating_model_test.dart`：
 
 ```dart
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mighty_rabbit/features/rating/data/rating_model.dart';
+import 'package:tong_xi/features/rating/data/rating_model.dart';
 
 void main() {
   group('Rating', () {
@@ -238,7 +238,7 @@ void main() {
 - [ ] **Step 2: 跑测试确认失败**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter test test/features/rating/data/rating_model_test.dart
 ```
 
@@ -246,7 +246,7 @@ Expected: 编译失败，`Rating` 未定义。
 
 - [ ] **Step 3: 实现 model**
 
-创建 `mighty_rabbit/lib/features/rating/data/rating_model.dart`：
+创建 `tongxi/lib/features/rating/data/rating_model.dart`：
 
 ```dart
 import 'package:meta/meta.dart';
@@ -326,8 +326,8 @@ Expected: `All tests passed!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/rating/data/rating_model.dart \
-        mighty_rabbit/test/features/rating/data/rating_model_test.dart
+git add tongxi/lib/features/rating/data/rating_model.dart \
+        tongxi/test/features/rating/data/rating_model_test.dart
 git commit -m "feat(rating): add rating model with map serialization"
 ```
 
@@ -336,17 +336,17 @@ git commit -m "feat(rating): add rating model with map serialization"
 ### Task 3: RatingRepository + 测试
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/rating/data/rating_repository.dart`
-- Create: `mighty_rabbit/test/features/rating/data/rating_repository_test.dart`
+- Create: `tongxi/lib/features/rating/data/rating_repository.dart`
+- Create: `tongxi/test/features/rating/data/rating_repository_test.dart`
 
 - [ ] **Step 1: 先写测试（mock Supabase PostgREST builder）**
 
-创建 `mighty_rabbit/test/features/rating/data/rating_repository_test.dart`：
+创建 `tongxi/test/features/rating/data/rating_repository_test.dart`：
 
 ```dart
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mighty_rabbit/features/rating/data/rating_model.dart';
-import 'package:mighty_rabbit/features/rating/data/rating_repository.dart';
+import 'package:tong_xi/features/rating/data/rating_model.dart';
+import 'package:tong_xi/features/rating/data/rating_repository.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -393,10 +393,10 @@ Expected: 编译失败，`RatingRepository` 未定义。
 
 - [ ] **Step 3: 实现 repository**
 
-创建 `mighty_rabbit/lib/features/rating/data/rating_repository.dart`：
+创建 `tongxi/lib/features/rating/data/rating_repository.dart`：
 
 ```dart
-import 'package:mighty_rabbit/features/rating/data/rating_model.dart';
+import 'package:tong_xi/features/rating/data/rating_model.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// 场次评分仓储。唯一能够接触 supabase.from('ratings') 与 rpc 的地方。
@@ -486,8 +486,8 @@ Expected: `All tests passed!`
 - [ ] **Step 5: Commit**
 
 ```bash
-git add mighty_rabbit/lib/features/rating/data/rating_repository.dart \
-        mighty_rabbit/test/features/rating/data/rating_repository_test.dart
+git add tongxi/lib/features/rating/data/rating_repository.dart \
+        tongxi/test/features/rating/data/rating_repository_test.dart
 git commit -m "feat(rating): add repository with upsert, my rating, host aggregate"
 ```
 
@@ -496,17 +496,17 @@ git commit -m "feat(rating): add repository with upsert, my rating, host aggrega
 ### Task 4: Rating Providers
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/rating/application/rating_providers.dart`
+- Create: `tongxi/lib/features/rating/application/rating_providers.dart`
 
 - [ ] **Step 1: 实现 providers**
 
-创建 `mighty_rabbit/lib/features/rating/application/rating_providers.dart`：
+创建 `tongxi/lib/features/rating/application/rating_providers.dart`：
 
 ```dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/core/supabase_client.dart';
-import 'package:mighty_rabbit/features/rating/data/rating_model.dart';
-import 'package:mighty_rabbit/features/rating/data/rating_repository.dart';
+import 'package:tong_xi/core/supabase_client.dart';
+import 'package:tong_xi/features/rating/data/rating_model.dart';
+import 'package:tong_xi/features/rating/data/rating_repository.dart';
 
 /// Rating 仓储。
 final ratingRepositoryProvider = Provider<RatingRepository>((ref) {
@@ -531,7 +531,7 @@ final hostAggregateRatingProvider =
 - [ ] **Step 2: 验证分析通过**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/rating
 ```
 
@@ -541,7 +541,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/rating/application/rating_providers.dart
+git add tongxi/lib/features/rating/application/rating_providers.dart
 git commit -m "feat(rating): add riverpod providers"
 ```
 
@@ -550,21 +550,21 @@ git commit -m "feat(rating): add riverpod providers"
 ### Task 5: RatingDialog widget
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/rating/presentation/widgets/rating_dialog.dart`
-- Create: `mighty_rabbit/test/features/rating/presentation/widgets/rating_dialog_test.dart`
+- Create: `tongxi/lib/features/rating/presentation/widgets/rating_dialog.dart`
+- Create: `tongxi/test/features/rating/presentation/widgets/rating_dialog_test.dart`
 
 - [ ] **Step 1: 写 widget 测试**
 
-创建 `mighty_rabbit/test/features/rating/presentation/widgets/rating_dialog_test.dart`：
+创建 `tongxi/test/features/rating/presentation/widgets/rating_dialog_test.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mighty_rabbit/features/rating/application/rating_providers.dart';
-import 'package:mighty_rabbit/features/rating/data/rating_model.dart';
-import 'package:mighty_rabbit/features/rating/data/rating_repository.dart';
-import 'package:mighty_rabbit/features/rating/presentation/widgets/rating_dialog.dart';
+import 'package:tong_xi/features/rating/application/rating_providers.dart';
+import 'package:tong_xi/features/rating/data/rating_model.dart';
+import 'package:tong_xi/features/rating/data/rating_repository.dart';
+import 'package:tong_xi/features/rating/presentation/widgets/rating_dialog.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _FakeRepo extends Mock implements RatingRepository {}
@@ -636,7 +636,7 @@ class _DialogHost extends StatelessWidget {
 - [ ] **Step 2: 跑测试确认失败**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter test test/features/rating/presentation/widgets/rating_dialog_test.dart
 ```
 
@@ -644,12 +644,12 @@ Expected: 编译失败，`RatingDialog`/`showRatingDialog` 未定义。
 
 - [ ] **Step 3: 实现 RatingDialog**
 
-创建 `mighty_rabbit/lib/features/rating/presentation/widgets/rating_dialog.dart`：
+创建 `tongxi/lib/features/rating/presentation/widgets/rating_dialog.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/features/rating/application/rating_providers.dart';
+import 'package:tong_xi/features/rating/application/rating_providers.dart';
 
 /// 弹出评分对话框；成功返回 true，取消返回 false。
 Future<bool> showRatingDialog(
@@ -786,8 +786,8 @@ Expected: `All tests passed!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/rating/presentation/widgets/rating_dialog.dart \
-        mighty_rabbit/test/features/rating/presentation/widgets/rating_dialog_test.dart
+git add tongxi/lib/features/rating/presentation/widgets/rating_dialog.dart \
+        tongxi/test/features/rating/presentation/widgets/rating_dialog_test.dart
 git commit -m "feat(rating): add rating dialog widget"
 ```
 
@@ -796,16 +796,16 @@ git commit -m "feat(rating): add rating dialog widget"
 ### Task 6: SessionDetailPage 评分入口
 
 **Files:**
-- Modify: `mighty_rabbit/lib/features/session/presentation/session_detail_page.dart`
+- Modify: `tongxi/lib/features/session/presentation/session_detail_page.dart`
 
 - [ ] **Step 1: 在 SessionDetailPage 顶部引入依赖**
 
 在 `session_detail_page.dart` 的 import 段增加：
 
 ```dart
-import 'package:mighty_rabbit/features/rating/application/rating_providers.dart';
-import 'package:mighty_rabbit/features/rating/presentation/widgets/rating_dialog.dart';
-import 'package:mighty_rabbit/features/rsvp/application/rsvp_providers.dart' // 计划 5 已有
+import 'package:tong_xi/features/rating/application/rating_providers.dart';
+import 'package:tong_xi/features/rating/presentation/widgets/rating_dialog.dart';
+import 'package:tong_xi/features/rsvp/application/rsvp_providers.dart' // 计划 5 已有
     show userAttendedProvider;
 ```
 
@@ -893,7 +893,7 @@ class _RatingEntry extends ConsumerWidget {
 - [ ] **Step 3: 验证分析**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/session/presentation/session_detail_page.dart
 ```
 
@@ -903,7 +903,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/session/presentation/session_detail_page.dart
+git add tongxi/lib/features/session/presentation/session_detail_page.dart
 git commit -m "feat(session): show rating entry after ended+attended"
 ```
 
@@ -912,14 +912,14 @@ git commit -m "feat(session): show rating entry after ended+attended"
 ### Task 7: HostProfilePage 接入真实聚合评分
 
 **Files:**
-- Modify: `mighty_rabbit/lib/features/profile/presentation/host_profile_page.dart`
+- Modify: `tongxi/lib/features/profile/presentation/host_profile_page.dart`
 
 - [ ] **Step 1: 引入 provider**
 
 在文件顶部增加：
 
 ```dart
-import 'package:mighty_rabbit/features/rating/application/rating_providers.dart';
+import 'package:tong_xi/features/rating/application/rating_providers.dart';
 ```
 
 - [ ] **Step 2: 替换占位**
@@ -968,7 +968,7 @@ Consumer(
 - [ ] **Step 3: 验证分析**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/profile
 ```
 
@@ -978,7 +978,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/profile/presentation/host_profile_page.dart
+git add tongxi/lib/features/profile/presentation/host_profile_page.dart
 git commit -m "feat(profile): wire host aggregate rating to ui"
 ```
 
@@ -987,16 +987,16 @@ git commit -m "feat(profile): wire host aggregate rating to ui"
 ### Task 8: CommentModel + 单元测试
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/comment/data/comment_model.dart`
-- Create: `mighty_rabbit/test/features/comment/data/comment_model_test.dart`
+- Create: `tongxi/lib/features/comment/data/comment_model.dart`
+- Create: `tongxi/test/features/comment/data/comment_model_test.dart`
 
 - [ ] **Step 1: 先写测试**
 
-创建 `mighty_rabbit/test/features/comment/data/comment_model_test.dart`：
+创建 `tongxi/test/features/comment/data/comment_model_test.dart`：
 
 ```dart
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mighty_rabbit/features/comment/data/comment_model.dart';
+import 'package:tong_xi/features/comment/data/comment_model.dart';
 
 void main() {
   group('Comment', () {
@@ -1045,7 +1045,7 @@ void main() {
 - [ ] **Step 2: 跑测试确认失败**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter test test/features/comment/data/comment_model_test.dart
 ```
 
@@ -1053,7 +1053,7 @@ Expected: 编译失败，`Comment` 未定义。
 
 - [ ] **Step 3: 实现 model**
 
-创建 `mighty_rabbit/lib/features/comment/data/comment_model.dart`：
+创建 `tongxi/lib/features/comment/data/comment_model.dart`：
 
 ```dart
 import 'package:meta/meta.dart';
@@ -1128,8 +1128,8 @@ Expected: `All tests passed!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/comment/data/comment_model.dart \
-        mighty_rabbit/test/features/comment/data/comment_model_test.dart
+git add tongxi/lib/features/comment/data/comment_model.dart \
+        tongxi/test/features/comment/data/comment_model_test.dart
 git commit -m "feat(comment): add comment model with user join"
 ```
 
@@ -1138,16 +1138,16 @@ git commit -m "feat(comment): add comment model with user join"
 ### Task 9: CommentRepository + 测试
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/comment/data/comment_repository.dart`
-- Create: `mighty_rabbit/test/features/comment/data/comment_repository_test.dart`
+- Create: `tongxi/lib/features/comment/data/comment_repository.dart`
+- Create: `tongxi/test/features/comment/data/comment_repository_test.dart`
 
 - [ ] **Step 1: 先写测试**
 
-创建 `mighty_rabbit/test/features/comment/data/comment_repository_test.dart`：
+创建 `tongxi/test/features/comment/data/comment_repository_test.dart`：
 
 ```dart
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mighty_rabbit/features/comment/data/comment_repository.dart';
+import 'package:tong_xi/features/comment/data/comment_repository.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -1208,10 +1208,10 @@ Expected: 编译失败。
 
 - [ ] **Step 3: 实现 repository**
 
-创建 `mighty_rabbit/lib/features/comment/data/comment_repository.dart`：
+创建 `tongxi/lib/features/comment/data/comment_repository.dart`：
 
 ```dart
-import 'package:mighty_rabbit/features/comment/data/comment_model.dart';
+import 'package:tong_xi/features/comment/data/comment_model.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// 评论仓储。唯一能接触 supabase.from('comments') 的地方。
@@ -1282,8 +1282,8 @@ Expected: `All tests passed!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/comment/data/comment_repository.dart \
-        mighty_rabbit/test/features/comment/data/comment_repository_test.dart
+git add tongxi/lib/features/comment/data/comment_repository.dart \
+        tongxi/test/features/comment/data/comment_repository_test.dart
 git commit -m "feat(comment): add repository with list/add/delete"
 ```
 
@@ -1292,17 +1292,17 @@ git commit -m "feat(comment): add repository with list/add/delete"
 ### Task 10: Comment Providers
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/comment/application/comment_providers.dart`
+- Create: `tongxi/lib/features/comment/application/comment_providers.dart`
 
 - [ ] **Step 1: 实现 providers**
 
-创建 `mighty_rabbit/lib/features/comment/application/comment_providers.dart`：
+创建 `tongxi/lib/features/comment/application/comment_providers.dart`：
 
 ```dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/core/supabase_client.dart';
-import 'package:mighty_rabbit/features/comment/data/comment_model.dart';
-import 'package:mighty_rabbit/features/comment/data/comment_repository.dart';
+import 'package:tong_xi/core/supabase_client.dart';
+import 'package:tong_xi/features/comment/data/comment_model.dart';
+import 'package:tong_xi/features/comment/data/comment_repository.dart';
 
 final commentRepositoryProvider = Provider<CommentRepository>((ref) {
   return CommentRepository(client: supabase);
@@ -1319,7 +1319,7 @@ final commentsForSessionProvider =
 - [ ] **Step 2: 验证分析**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/comment
 ```
 
@@ -1329,7 +1329,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/comment/application/comment_providers.dart
+git add tongxi/lib/features/comment/application/comment_providers.dart
 git commit -m "feat(comment): add riverpod providers"
 ```
 
@@ -1338,18 +1338,18 @@ git commit -m "feat(comment): add riverpod providers"
 ### Task 11: CommentComposer widget
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/comment/presentation/widgets/comment_composer.dart`
-- Create: `mighty_rabbit/test/features/comment/presentation/widgets/comment_composer_test.dart`
+- Create: `tongxi/lib/features/comment/presentation/widgets/comment_composer.dart`
+- Create: `tongxi/test/features/comment/presentation/widgets/comment_composer_test.dart`
 
 - [ ] **Step 1: 写 widget 测试**
 
-创建 `mighty_rabbit/test/features/comment/presentation/widgets/comment_composer_test.dart`：
+创建 `tongxi/test/features/comment/presentation/widgets/comment_composer_test.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mighty_rabbit/features/comment/presentation/widgets/comment_composer.dart';
+import 'package:tong_xi/features/comment/presentation/widgets/comment_composer.dart';
 
 void main() {
   testWidgets('shows sign-in hint when replyTo is null and onSend is null',
@@ -1393,7 +1393,7 @@ Expected: 编译失败。
 
 - [ ] **Step 3: 实现 composer**
 
-创建 `mighty_rabbit/lib/features/comment/presentation/widgets/comment_composer.dart`：
+创建 `tongxi/lib/features/comment/presentation/widgets/comment_composer.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
@@ -1535,8 +1535,8 @@ Expected: `All tests passed!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/comment/presentation/widgets/comment_composer.dart \
-        mighty_rabbit/test/features/comment/presentation/widgets/comment_composer_test.dart
+git add tongxi/lib/features/comment/presentation/widgets/comment_composer.dart \
+        tongxi/test/features/comment/presentation/widgets/comment_composer_test.dart
 git commit -m "feat(comment): add sticky composer widget"
 ```
 
@@ -1545,18 +1545,18 @@ git commit -m "feat(comment): add sticky composer widget"
 ### Task 12: CommentList widget（单层嵌套）
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/comment/presentation/widgets/comment_list.dart`
-- Create: `mighty_rabbit/test/features/comment/presentation/widgets/comment_list_test.dart`
+- Create: `tongxi/lib/features/comment/presentation/widgets/comment_list.dart`
+- Create: `tongxi/test/features/comment/presentation/widgets/comment_list_test.dart`
 
 - [ ] **Step 1: 写 widget 测试**
 
-创建 `mighty_rabbit/test/features/comment/presentation/widgets/comment_list_test.dart`：
+创建 `tongxi/test/features/comment/presentation/widgets/comment_list_test.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mighty_rabbit/features/comment/data/comment_model.dart';
-import 'package:mighty_rabbit/features/comment/presentation/widgets/comment_list.dart';
+import 'package:tong_xi/features/comment/data/comment_model.dart';
+import 'package:tong_xi/features/comment/presentation/widgets/comment_list.dart';
 
 Comment _c(String id, {String? parentId, String content = 'hi'}) => Comment(
       id: id,
@@ -1622,11 +1622,11 @@ Expected: 编译失败。
 
 - [ ] **Step 3: 实现 CommentList**
 
-创建 `mighty_rabbit/lib/features/comment/presentation/widgets/comment_list.dart`：
+创建 `tongxi/lib/features/comment/presentation/widgets/comment_list.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
-import 'package:mighty_rabbit/features/comment/data/comment_model.dart';
+import 'package:tong_xi/features/comment/data/comment_model.dart';
 
 /// 单层嵌套评论列表。输入是一段**扁平**按时间正序的评论（含 parent_id）。
 ///
@@ -1797,8 +1797,8 @@ Expected: `All tests passed!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/comment/presentation/widgets/comment_list.dart \
-        mighty_rabbit/test/features/comment/presentation/widgets/comment_list_test.dart
+git add tongxi/lib/features/comment/presentation/widgets/comment_list.dart \
+        tongxi/test/features/comment/presentation/widgets/comment_list_test.dart
 git commit -m "feat(comment): add list widget with single-level replies"
 ```
 
@@ -1807,17 +1807,17 @@ git commit -m "feat(comment): add list widget with single-level replies"
 ### Task 13: SessionDetailPage 集成评论区
 
 **Files:**
-- Modify: `mighty_rabbit/lib/features/session/presentation/session_detail_page.dart`
+- Modify: `tongxi/lib/features/session/presentation/session_detail_page.dart`
 
 - [ ] **Step 1: 引入依赖**
 
 在 session_detail_page.dart 顶部新增：
 
 ```dart
-import 'package:mighty_rabbit/features/comment/application/comment_providers.dart';
-import 'package:mighty_rabbit/features/comment/data/comment_model.dart';
-import 'package:mighty_rabbit/features/comment/presentation/widgets/comment_composer.dart';
-import 'package:mighty_rabbit/features/comment/presentation/widgets/comment_list.dart';
+import 'package:tong_xi/features/comment/application/comment_providers.dart';
+import 'package:tong_xi/features/comment/data/comment_model.dart';
+import 'package:tong_xi/features/comment/presentation/widgets/comment_composer.dart';
+import 'package:tong_xi/features/comment/presentation/widgets/comment_list.dart';
 ```
 
 - [ ] **Step 2: 页面内嵌入评论区**
@@ -1948,7 +1948,7 @@ class _ComposerBar extends ConsumerWidget {
 - [ ] **Step 4: 验证分析 + 已有 widget 测试**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/session
 flutter test test/features
 ```
@@ -1959,7 +1959,7 @@ Expected: `No issues found!`；所有单元/widget 测试通过。
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/session/presentation/session_detail_page.dart
+git add tongxi/lib/features/session/presentation/session_detail_page.dart
 git commit -m "feat(session): embed comments section and composer in detail page"
 ```
 
@@ -1968,7 +1968,7 @@ git commit -m "feat(session): embed comments section and composer in detail page
 ### Task 14: Integration Test — 评分 + 评论端到端
 
 **Files:**
-- Create: `mighty_rabbit/integration_test/rating_comment_flow_test.dart`
+- Create: `tongxi/integration_test/rating_comment_flow_test.dart`
 
 - [ ] **Step 1: 准备本地 Supabase 种子**
 
@@ -1984,14 +1984,14 @@ supabase start
 
 - [ ] **Step 2: 写集成测试**
 
-创建 `mighty_rabbit/integration_test/rating_comment_flow_test.dart`：
+创建 `tongxi/integration_test/rating_comment_flow_test.dart`：
 
 ```dart
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:mighty_rabbit/core/supabase_client.dart';
-import 'package:mighty_rabbit/features/comment/data/comment_repository.dart';
-import 'package:mighty_rabbit/features/rating/data/rating_repository.dart';
+import 'package:tong_xi/core/supabase_client.dart';
+import 'package:tong_xi/features/comment/data/comment_repository.dart';
+import 'package:tong_xi/features/rating/data/rating_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
@@ -2085,7 +2085,7 @@ Future<void> _setSessionEnded(String sessionId) async {
 - [ ] **Step 3: 跑集成测试**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter test integration_test/rating_comment_flow_test.dart \
   --dart-define=SUPABASE_URL=http://127.0.0.1:54321 \
   --dart-define=SUPABASE_ANON_KEY=<anon key> \
@@ -2098,7 +2098,7 @@ Expected: `All tests passed!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/integration_test/rating_comment_flow_test.dart
+git add tongxi/integration_test/rating_comment_flow_test.dart
 git commit -m "test: add rating+comment end-to-end integration flow"
 ```
 
@@ -2110,7 +2110,7 @@ git commit -m "test: add rating+comment end-to-end integration flow"
 
 ### 功能性验收
 
-- [ ] `flutter analyze` 在 `mighty_rabbit/` 下无警告或错误
+- [ ] `flutter analyze` 在 `tongxi/` 下无警告或错误
 - [ ] `flutter test` 全绿：rating_model、rating_repository、rating_dialog、comment_model、comment_repository、comment_composer、comment_list 全部通过
 - [ ] `supabase db reset --local` 从零起能应用所有 migration，含 `get_host_rating`
 - [ ] `supabase db execute --local --query "select public.get_host_rating('<某真实 host uuid>'::uuid);"` 返回合理 numeric 或 null

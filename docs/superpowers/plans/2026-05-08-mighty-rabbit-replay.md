@@ -1,4 +1,4 @@
-# Mighty Rabbit — 计划 7：回放上传 Implementation Plan
+# 同席 (TongXi) — 计划 7：回放上传 Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -28,7 +28,7 @@
 ## File Structure
 
 ```
-mighty_rabbit/lib/
+tongxi/lib/
 └── features/
     └── replay/
         ├── application/
@@ -155,7 +155,7 @@ git commit -m "feat(db): add replays storage bucket and host-only policies"
 ### Task 2: 新增 Flutter 依赖
 
 **Files:**
-- Modify: `mighty_rabbit/pubspec.yaml`
+- Modify: `tongxi/pubspec.yaml`
 
 - [ ] **Step 1: 增加依赖**
 
@@ -174,7 +174,7 @@ dependencies:
 - [ ] **Step 2: 拉取并分析**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter pub get
 flutter analyze
 ```
@@ -183,7 +183,7 @@ Expected: `Got dependencies!` 且 `No issues found!`
 
 - [ ] **Step 3: iOS Info.plist 媒体权限（若缺）**
 
-编辑 `mighty_rabbit/ios/Runner/Info.plist`，在 `</dict>` 前确保存在（Plan 2 已加过 `NSPhotoLibraryUsageDescription`，此处仅按需补充）：
+编辑 `tongxi/ios/Runner/Info.plist`，在 `</dict>` 前确保存在（Plan 2 已加过 `NSPhotoLibraryUsageDescription`，此处仅按需补充）：
 
 ```xml
 <key>NSAppTransportSecurity</key>
@@ -199,7 +199,7 @@ Expected: `Got dependencies!` 且 `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/pubspec.yaml mighty_rabbit/ios/Runner/Info.plist
+git add tongxi/pubspec.yaml tongxi/ios/Runner/Info.plist
 git commit -m "chore: add file_picker / video_player / chewie / just_audio / flutter_markdown deps"
 ```
 
@@ -208,16 +208,16 @@ git commit -m "chore: add file_picker / video_player / chewie / just_audio / flu
 ### Task 3: ReplayModel + ReplayType enum
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/replay/data/replay_model.dart`
-- Create: `mighty_rabbit/test/features/replay/data/replay_model_test.dart`
+- Create: `tongxi/lib/features/replay/data/replay_model.dart`
+- Create: `tongxi/test/features/replay/data/replay_model_test.dart`
 
 - [ ] **Step 1: 写测试**
 
-创建 `mighty_rabbit/test/features/replay/data/replay_model_test.dart`：
+创建 `tongxi/test/features/replay/data/replay_model_test.dart`：
 
 ```dart
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mighty_rabbit/features/replay/data/replay_model.dart';
+import 'package:tong_xi/features/replay/data/replay_model.dart';
 
 void main() {
   group('ReplayType', () {
@@ -271,7 +271,7 @@ void main() {
 - [ ] **Step 2: 跑测试确认失败**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter test test/features/replay/data/replay_model_test.dart
 ```
 
@@ -279,7 +279,7 @@ Expected: 编译失败，`ReplayType` / `Replay` 未定义。
 
 - [ ] **Step 3: 实现 replay_model.dart**
 
-创建 `mighty_rabbit/lib/features/replay/data/replay_model.dart`：
+创建 `tongxi/lib/features/replay/data/replay_model.dart`：
 
 ```dart
 enum ReplayType {
@@ -348,7 +348,7 @@ Expected: `All tests passed!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/replay/data/replay_model.dart mighty_rabbit/test/features/replay/data/replay_model_test.dart
+git add tongxi/lib/features/replay/data/replay_model.dart tongxi/test/features/replay/data/replay_model_test.dart
 git commit -m "feat(replay): add replay model and type enum"
 ```
 
@@ -357,17 +357,17 @@ git commit -m "feat(replay): add replay model and type enum"
 ### Task 4: ReplayRepository
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/replay/data/replay_repository.dart`
+- Create: `tongxi/lib/features/replay/data/replay_repository.dart`
 
 - [ ] **Step 1: 实现 repository**
 
-创建 `mighty_rabbit/lib/features/replay/data/replay_repository.dart`：
+创建 `tongxi/lib/features/replay/data/replay_repository.dart`：
 
 ```dart
 import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/core/supabase_client.dart';
-import 'package:mighty_rabbit/features/replay/data/replay_model.dart';
+import 'package:tong_xi/core/supabase_client.dart';
+import 'package:tong_xi/features/replay/data/replay_model.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class ReplayRepository {
@@ -493,7 +493,7 @@ final replayBySessionProvider =
 - [ ] **Step 2: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/replay/data/replay_repository.dart
 ```
 
@@ -503,7 +503,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/replay/data/replay_repository.dart
+git add tongxi/lib/features/replay/data/replay_repository.dart
 git commit -m "feat(replay): add replay repository and providers"
 ```
 
@@ -512,17 +512,17 @@ git commit -m "feat(replay): add replay repository and providers"
 ### Task 5: ReplayUploadController（AsyncNotifier + 进度态）
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/replay/application/replay_upload_controller.dart`
+- Create: `tongxi/lib/features/replay/application/replay_upload_controller.dart`
 
 - [ ] **Step 1: 实现 controller**
 
-创建 `mighty_rabbit/lib/features/replay/application/replay_upload_controller.dart`：
+创建 `tongxi/lib/features/replay/application/replay_upload_controller.dart`：
 
 ```dart
 import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/features/replay/data/replay_model.dart';
-import 'package:mighty_rabbit/features/replay/data/replay_repository.dart';
+import 'package:tong_xi/features/replay/data/replay_model.dart';
+import 'package:tong_xi/features/replay/data/replay_repository.dart';
 
 class ReplayUploadState {
   const ReplayUploadState({
@@ -601,7 +601,7 @@ final replayUploadControllerProvider =
 - [ ] **Step 2: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/replay/application
 ```
 
@@ -611,7 +611,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/replay/application/replay_upload_controller.dart
+git add tongxi/lib/features/replay/application/replay_upload_controller.dart
 git commit -m "feat(replay): add replay upload controller with progress state"
 ```
 
@@ -620,13 +620,13 @@ git commit -m "feat(replay): add replay upload controller with progress state"
 ### Task 6: 三个 Replay 渲染子 widget
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/replay/presentation/widgets/video_replay_view.dart`
-- Create: `mighty_rabbit/lib/features/replay/presentation/widgets/audio_replay_view.dart`
-- Create: `mighty_rabbit/lib/features/replay/presentation/widgets/text_replay_view.dart`
+- Create: `tongxi/lib/features/replay/presentation/widgets/video_replay_view.dart`
+- Create: `tongxi/lib/features/replay/presentation/widgets/audio_replay_view.dart`
+- Create: `tongxi/lib/features/replay/presentation/widgets/text_replay_view.dart`
 
 - [ ] **Step 1: video_replay_view.dart**
 
-创建 `mighty_rabbit/lib/features/replay/presentation/widgets/video_replay_view.dart`：
+创建 `tongxi/lib/features/replay/presentation/widgets/video_replay_view.dart`：
 
 ```dart
 import 'package:chewie/chewie.dart';
@@ -732,7 +732,7 @@ class _ErrorRetry extends StatelessWidget {
 
 - [ ] **Step 2: audio_replay_view.dart**
 
-创建 `mighty_rabbit/lib/features/replay/presentation/widgets/audio_replay_view.dart`：
+创建 `tongxi/lib/features/replay/presentation/widgets/audio_replay_view.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
@@ -850,7 +850,7 @@ class _AudioReplayViewState extends State<AudioReplayView> {
 
 - [ ] **Step 3: text_replay_view.dart**
 
-创建 `mighty_rabbit/lib/features/replay/presentation/widgets/text_replay_view.dart`：
+创建 `tongxi/lib/features/replay/presentation/widgets/text_replay_view.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
@@ -877,7 +877,7 @@ class TextReplayView extends StatelessWidget {
 - [ ] **Step 4: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/replay/presentation/widgets
 ```
 
@@ -887,7 +887,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/replay/presentation/widgets
+git add tongxi/lib/features/replay/presentation/widgets
 git commit -m "feat(replay): add video/audio/text viewer widgets"
 ```
 
@@ -896,20 +896,20 @@ git commit -m "feat(replay): add video/audio/text viewer widgets"
 ### Task 7: ReplayViewer（按 type 分支）
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/replay/presentation/replay_viewer.dart`
+- Create: `tongxi/lib/features/replay/presentation/replay_viewer.dart`
 
 - [ ] **Step 1: 实现**
 
-创建 `mighty_rabbit/lib/features/replay/presentation/replay_viewer.dart`：
+创建 `tongxi/lib/features/replay/presentation/replay_viewer.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/features/replay/data/replay_model.dart';
-import 'package:mighty_rabbit/features/replay/data/replay_repository.dart';
-import 'package:mighty_rabbit/features/replay/presentation/widgets/audio_replay_view.dart';
-import 'package:mighty_rabbit/features/replay/presentation/widgets/text_replay_view.dart';
-import 'package:mighty_rabbit/features/replay/presentation/widgets/video_replay_view.dart';
+import 'package:tong_xi/features/replay/data/replay_model.dart';
+import 'package:tong_xi/features/replay/data/replay_repository.dart';
+import 'package:tong_xi/features/replay/presentation/widgets/audio_replay_view.dart';
+import 'package:tong_xi/features/replay/presentation/widgets/text_replay_view.dart';
+import 'package:tong_xi/features/replay/presentation/widgets/video_replay_view.dart';
 
 /// 按 sessionId 拉取并渲染回放；无回放时返回 SizedBox.shrink().
 class ReplayViewer extends ConsumerWidget {
@@ -963,7 +963,7 @@ class ReplayViewer extends ConsumerWidget {
 - [ ] **Step 2: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/replay/presentation/replay_viewer.dart
 ```
 
@@ -973,7 +973,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/replay/presentation/replay_viewer.dart
+git add tongxi/lib/features/replay/presentation/replay_viewer.dart
 git commit -m "feat(replay): add replay viewer switch"
 ```
 
@@ -982,11 +982,11 @@ git commit -m "feat(replay): add replay viewer switch"
 ### Task 8: ReplayUploadPage（三 Tab：视频 / 音频 / 文字）
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/replay/presentation/replay_upload_page.dart`
+- Create: `tongxi/lib/features/replay/presentation/replay_upload_page.dart`
 
 - [ ] **Step 1: 实现**
 
-创建 `mighty_rabbit/lib/features/replay/presentation/replay_upload_page.dart`：
+创建 `tongxi/lib/features/replay/presentation/replay_upload_page.dart`：
 
 ```dart
 import 'dart:io';
@@ -995,7 +995,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mighty_rabbit/features/replay/application/replay_upload_controller.dart';
+import 'package:tong_xi/features/replay/application/replay_upload_controller.dart';
 
 const _maxBytes = 524288000; // 500 MB
 
@@ -1246,7 +1246,7 @@ class _TextTabState extends ConsumerState<_TextTab> {
 - [ ] **Step 2: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/replay/presentation/replay_upload_page.dart
 ```
 
@@ -1256,7 +1256,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/replay/presentation/replay_upload_page.dart
+git add tongxi/lib/features/replay/presentation/replay_upload_page.dart
 git commit -m "feat(replay): add replay upload page with three tabs"
 ```
 
@@ -1265,7 +1265,7 @@ git commit -m "feat(replay): add replay upload page with three tabs"
 ### Task 9: Router 接入 `/session/:id/replay/upload`
 
 **Files:**
-- Modify: `mighty_rabbit/lib/router/app_router.dart`
+- Modify: `tongxi/lib/router/app_router.dart`
 
 - [ ] **Step 1: 扩展路由**
 
@@ -1274,7 +1274,7 @@ git commit -m "feat(replay): add replay upload page with three tabs"
 1. 顶部 import 增加：
 
 ```dart
-import 'package:mighty_rabbit/features/replay/presentation/replay_upload_page.dart';
+import 'package:tong_xi/features/replay/presentation/replay_upload_page.dart';
 ```
 
 2. `AppRoutes` 类中增加常量：
@@ -1316,7 +1316,7 @@ redirect: (context, state) {
 - [ ] **Step 2: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/router/app_router.dart
 ```
 
@@ -1326,7 +1326,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/router/app_router.dart
+git add tongxi/lib/router/app_router.dart
 git commit -m "feat(router): add replay upload route with auth guard"
 ```
 
@@ -1335,7 +1335,7 @@ git commit -m "feat(router): add replay upload route with auth guard"
 ### Task 10: SessionDetailPage 集成 Replay Section
 
 **Files:**
-- Modify: `mighty_rabbit/lib/features/session/presentation/session_detail_page.dart`（路径沿用 Plan 3）
+- Modify: `tongxi/lib/features/session/presentation/session_detail_page.dart`（路径沿用 Plan 3）
 
 - [ ] **Step 1: 在 SessionDetailPage 中插入 Replay 区**
 
@@ -1348,8 +1348,8 @@ git commit -m "feat(router): add replay upload route with auth guard"
 示意（以 Plan 3 现有 `SessionDetailPage` 的 build 为基础，假设可拿到 `session` 和 `currentAuthUser`）：
 
 ```dart
-import 'package:mighty_rabbit/features/replay/data/replay_repository.dart';
-import 'package:mighty_rabbit/features/replay/presentation/replay_viewer.dart';
+import 'package:tong_xi/features/replay/data/replay_repository.dart';
+import 'package:tong_xi/features/replay/presentation/replay_viewer.dart';
 
 // ...在 build 方法内合适位置：
 Widget _buildReplaySection(BuildContext context, WidgetRef ref, Session session) {
@@ -1393,7 +1393,7 @@ Widget _buildReplaySection(BuildContext context, WidgetRef ref, Session session)
 - [ ] **Step 2: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/session
 ```
 
@@ -1403,7 +1403,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/session/presentation/session_detail_page.dart
+git add tongxi/lib/features/session/presentation/session_detail_page.dart
 git commit -m "feat(session): integrate replay viewer and upload button"
 ```
 
@@ -1412,21 +1412,21 @@ git commit -m "feat(session): integrate replay viewer and upload button"
 ### Task 11: 集成测试 + 手动验收
 
 **Files:**
-- Create: `mighty_rabbit/integration_test/replay_flow_test.dart`
+- Create: `tongxi/integration_test/replay_flow_test.dart`
 
 - [ ] **Step 1: 写集成测试**
 
-创建 `mighty_rabbit/integration_test/replay_flow_test.dart`：
+创建 `tongxi/integration_test/replay_flow_test.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:mighty_rabbit/app.dart';
-import 'package:mighty_rabbit/core/supabase_client.dart';
-import 'package:mighty_rabbit/features/replay/data/replay_repository.dart';
-import 'package:mighty_rabbit/features/session/data/session_repository.dart';
+import 'package:tong_xi/app.dart';
+import 'package:tong_xi/core/supabase_client.dart';
+import 'package:tong_xi/features/replay/data/replay_repository.dart';
+import 'package:tong_xi/features/session/data/session_repository.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -1465,7 +1465,7 @@ void main() {
     expect(visible!.urlOrContent, contains('今日要点'));
 
     // 渲染 App → 导航到该 session 详情 → 应看到 Markdown 内容
-    await tester.pumpWidget(const ProviderScope(child: MightyRabbitApp()));
+    await tester.pumpWidget(const ProviderScope(child: TongXiApp()));
     await tester.pumpAndSettle();
     // 具体导航路径取决于 Plan 3 的路由；示例：
     // await tester.tap(find.text(session.bookTitle)); await tester.pumpAndSettle();
@@ -1479,7 +1479,7 @@ void main() {
 - [ ] **Step 2: 跑测试**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter test integration_test/replay_flow_test.dart \
   --dart-define=SUPABASE_URL=http://127.0.0.1:54321 \
   --dart-define=SUPABASE_ANON_KEY=<本地 anon key>
@@ -1519,7 +1519,7 @@ Expected: 仅包含 `{session_id}/replay.*` 形式的文件。
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/integration_test/replay_flow_test.dart
+git add tongxi/integration_test/replay_flow_test.dart
 git commit -m "test: add replay upload end-to-end flow"
 ```
 

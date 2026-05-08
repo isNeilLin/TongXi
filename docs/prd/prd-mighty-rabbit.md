@@ -1,4 +1,4 @@
-# Mighty Rabbit 产品需求文档 (PRD)
+# 同席 (TongXi) 产品需求文档 (PRD)
 
 - **版本**：v1.0（MVP）
 - **日期**：2026-05-08
@@ -10,7 +10,7 @@
 
 ## 文档导读
 
-本 PRD 描述移动端读书活动发现 + 预告 + 沉淀平台 **Mighty Rabbit** 的 MVP 版本需求，面向 iOS 与 Android 双端（Flutter 单代码库 + Supabase 后端）。文档按业务维度拆为三部分：**Part A（本部分）** 锁定产品定位、用户画像、核心旅程、功能清单与用户故事，解决"要做一个什么样的产品、给谁用、用来做什么"的问题；**Part B** 将展开信息架构、核心页面规格、关键交互与状态、数据与接口契约、非功能性需求；**Part C** 覆盖埋点事件、运营策略、发布节奏、风险与未决问题。本 PRD 严格以 MVP 范围为边界，YAGNI 原则下的未来能力（私信、群聊、原生直播、付费等）仅在数据与路由层做架构预留，不出现在任何用户界面或业务逻辑中。阅读本 PRD Part A 后，读者应能清晰回答：我们在为谁解决什么问题、MVP 长什么样、上线时用户可以完成哪些核心任务。
+本 PRD 描述移动端读书活动发现 + 预告 + 沉淀平台 **同席 (TongXi)** 的 MVP 版本需求，面向 iOS 与 Android 双端（Flutter 单代码库 + Supabase 后端）。文档按业务维度拆为三部分：**Part A（本部分）** 锁定产品定位、用户画像、核心旅程、功能清单与用户故事，解决"要做一个什么样的产品、给谁用、用来做什么"的问题；**Part B** 将展开信息架构、核心页面规格、关键交互与状态、数据与接口契约、非功能性需求；**Part C** 覆盖埋点事件、运营策略、发布节奏、风险与未决问题。本 PRD 严格以 MVP 范围为边界，YAGNI 原则下的未来能力（私信、群聊、原生直播、付费等）仅在数据与路由层做架构预留，不出现在任何用户界面或业务逻辑中。阅读本 PRD Part A 后，读者应能清晰回答：我们在为谁解决什么问题、MVP 长什么样、上线时用户可以完成哪些核心任务。
 
 ---
 
@@ -18,7 +18,7 @@
 
 ### 1.1 一句话定位
 
-> **Mighty Rabbit 是一款由用户自发组织、以"主讲人在特定时间讲某本书"为核心内容的读书活动平台。**
+> **同席 (TongXi) 是一款由用户自发组织、以"主讲人在特定时间讲某本书"为核心内容的读书活动平台。**
 
 在这里，任何人都可以作为主讲人发起一场线上领读，听众通过 App 发现感兴趣的场次、预约并同步日历，到点跳转外部会议室（腾讯会议 / Google Meet）完成实际直播，事后回到 App 评分、评论、观看回放，并通过关注主讲人建立长期订阅关系。
 
@@ -51,7 +51,7 @@
 
 **竞品对标**
 
-| 维度 | 豆瓣读书 | 微信读书 | 樊登读书 | Clubhouse | 小红书读书博主 | **Mighty Rabbit** |
+| 维度 | 豆瓣读书 | 微信读书 | 樊登读书 | Clubhouse | 小红书读书博主 | **同席 (TongXi)** |
 |---|---|---|---|---|---|---|
 | **核心形态** | 图书档案 + 长评 | 电子书 + 进度 | PGC 讲书音频 | 开放麦音频房 | 短图文 / 短视频 | UGC 领读直播 + 活动沉淀 |
 | **内容生产者** | 全体用户（图文） | 出版方 + 编辑 | 签约主讲人 | 任何人（音频） | 博主（图文 / 视频） | 任何人（直播） |
@@ -62,7 +62,7 @@
 | **商业模式** | 图书导流 + 会员 | 会员订阅 | 会员订阅 | 曾为融资驱动 | 广告 + 电商 | MVP 免费，长期广告 / 打赏 |
 | **活动感** | 弱（永续讨论） | 弱（个人阅读） | 弱（点播） | **强（实时房）** | 弱（异步内容） | **强（场次有始有终）** |
 
-**结论**：Mighty Rabbit 处于**"强活动感 × 强沉淀 × UGC 供给"**的独特三角交集上，无直接对手。
+**结论**：同席 (TongXi) 处于**"强活动感 × 强沉淀 × UGC 供给"**的独特三角交集上，无直接对手。
 
 **TAM / SAM / SOM 初步估算（供参考，非最终）**
 
@@ -241,7 +241,7 @@
 
 ### 3.1 旅程 A：主讲人张教授从想法到发布第一场场次
 
-**背景**：张教授刚在朋友的推荐下注册 Mighty Rabbit，下周三晚要讲《百年孤独》的"马孔多的时间观"，想用这款 App 组织一次。
+**背景**：张教授刚在朋友的推荐下注册 同席 (TongXi)，下周三晚要讲《百年孤独》的"马孔多的时间观"，想用这款 App 组织一次。
 
 | # | 用户动作 | 系统响应 | 情绪 / 体验 |
 |---|---|---|---|
@@ -253,7 +253,7 @@
 | 6 | 选分类 "小说"、开始时间 "下周三 20:00"、时长 "60 分钟" | 日期选择器 + 时长快捷项（30 / 45 / 60 / 90 / 120） | 顺畅 |
 | 7 | 粘贴腾讯会议链接 `https://meeting.tencent.com/...` | 校验 URL 格式；通过 | 放心：平台不劫持链接 |
 | 8 | 点击"发布" | 表单校验通过，弹 loading → 成功提示 → 跳 `/session/:id` 详情页 | 成就感：不到 3 分钟完成 |
-| 9 | 在详情页看到完整场次，点分享按钮复制链接 | 生成 deep link `https://mightyrabbit.app/s/:id`，复制到剪贴板 | 满意：可以发给学生了 |
+| 9 | 在详情页看到完整场次，点分享按钮复制链接 | 生成 deep link `https://tongxi.app/s/:id`，复制到剪贴板 | 满意：可以发给学生了 |
 | 10 | 返回"我的"Tab | 显示"我发布的"section，新场次排第一 | 掌控感：作品归档清晰 |
 | 11 | （隔天）收到 App 推送："有 5 位用户预约了你的场次" | 点推送跳场次详情 | 兴奋：有人捧场 |
 | 12 | （活动当天）开场前 15 分钟收到推送"你的场次即将开始" | 点推送跳详情，点"入场"跳腾讯会议 | 专注：零切换成本 |
@@ -796,7 +796,7 @@
 
 ## 6. 非功能性需求
 
-> 本章节定义 Mighty Rabbit MVP 的硬性质量线。验收时若任何一项不达标，产品不得上架。
+> 本章节定义 同席 (TongXi) MVP 的硬性质量线。验收时若任何一项不达标，产品不得上架。
 
 ### 6.1 性能
 
@@ -960,8 +960,8 @@ LogoutConfirmDialog                   登出确认
 
 | 外链 | 唤起 |
 |---|---|
-| `mightyrabbit://session/:id` 或 `https://mightyrabbit.app/session/:id` | `/session/:id` |
-| `https://mightyrabbit.app/host/:id` | `/host/:id` |
+| `tongxi://session/:id` 或 `https://tongxi.app/session/:id` | `/session/:id` |
+| `https://tongxi.app/host/:id` | `/host/:id` |
 | FCM payload `{type:'session_reminder', session_id}` | 点击通知进 `/session/:id` |
 | FCM payload `{type:'new_session_from_followed_host', session_id}` | 同上 |
 
@@ -982,7 +982,7 @@ iOS 通过 Universal Links（`apple-app-site-association`），Android 通过 Ap
 **信息层级（从上到下 / 视觉优先级）：**
 
 1. 屏幕中央：Logo 图形（兔子剪影，主色 #6B4FBB）
-2. Logo 正下方 24pt：文字标"Mighty Rabbit"（中文版另起一行"读书会 · 共读时光"）
+2. Logo 正下方 24pt：文字标"同席 (TongXi)"（中文版另起一行"读书会 · 共读时光"）
 3. 屏幕底部（safe area 上方 32pt）：细字"v1.0.0"
 
 **核心 UI 元素：**
@@ -1129,7 +1129,7 @@ iOS 通过 Universal Links（`apple-app-site-association`），Android 通过 Ap
 
 **已登录态：**
 
-1. AppBar：左侧 Logo 小图 + 文字 "Mighty Rabbit"；右侧通知铃铛图标（未读数小红点）
+1. AppBar：左侧 Logo 小图 + 文字 "同席 (TongXi)"；右侧通知铃铛图标（未读数小红点）
 2. 顶部搜索触发栏（距 AppBar 8pt）：圆角灰色 pill "搜一本书、一个主讲人…"，点击跳 `/search`
 3. 关注的主讲人即将开场 section（已关注且有 upcoming 才显示）：标题 "你关注的主讲人" + "查看全部" 链接；下方横滑卡片（宽 280pt × 高 140pt）
 4. 分类入口 section：标题 "分类浏览"；下方 4×2 网格（8 个分类），每个 icon + 文字，点击跳 `/category/:name`
@@ -1335,7 +1335,7 @@ iOS 通过 Universal Links（`apple-app-site-association`），Android 通过 Ap
 - 点底部"入场"（仅 live 或 start_at-15min ~ end_at 窗口内）→ upsert `attendances` + `launchUrl(external_url, externalApplication)`；若 `external_url` 为空则提示错误
 - 点评论输入占位 → 底部拉起全键盘 + 展开 CommentComposer
 - 长按自己发的评论 → 删除确认
-- 点分享 → 系统 share sheet（分享链接 `https://mightyrabbit.app/session/:id`）
+- 点分享 → 系统 share sheet（分享链接 `https://tongxi.app/session/:id`）
 - 点更多 → bottom sheet "举报" / "复制链接"
 
 **状态变体（核心）：**
@@ -2005,17 +2005,17 @@ iOS 通过 Universal Links（`apple-app-site-association`），Android 通过 Ap
 
 **/about 信息层级：**
 
-1. AppBar："关于 Mighty Rabbit"
-2. 顶部居中：App icon 88pt 圆角 + 产品名"Mighty Rabbit" + 版本号"v1.0.0 (build 42)"
+1. AppBar："关于 同席 (TongXi)"
+2. 顶部居中：App icon 88pt 圆角 + 产品名"同席 (TongXi)" + 版本号"v1.0.0 (build 42)"
 3. 一句话介绍："读书活动发现 + 预告 + 沉淀"（14pt 居中）
 4. ListTile group："产品"：
    - 官网（外链）
-   - 联系邮箱 `hello@mightyrabbit.app`（点击复制 + snackbar）
+   - 联系邮箱 `hello@tongxi.app`（点击复制 + snackbar）
 5. ListTile group："法律"：
    - 用户协议 → /legal/terms
    - 隐私政策 → /legal/privacy
    - 开源许可 → /legal/licenses
-6. 底部："© 2026 Mighty Rabbit Team"
+6. 底部："© 2026 同席 (TongXi) Team"
 
 **/legal/privacy 和 /legal/terms 结构：**
 
@@ -2144,13 +2144,13 @@ iOS 通过 Universal Links（`apple-app-site-association`），Android 通过 Ap
 
 **方向：温暖而克制的当代书卷感**
 
-Mighty Rabbit 既不应被误认为"Kindle / 微信读书式的阅读器"（过分安静、单色为主），也不应沾染"直播 App"的气质（高饱和霓虹、强刺激 CTA、悬浮红点）。它的气质落点在两者之间——**像一家常年亮着暖灯的独立书店里正在举办的小型读书沙龙**：可信、有温度、不喧哗、会邀请你坐下。
+同席 (TongXi) 既不应被误认为"Kindle / 微信读书式的阅读器"（过分安静、单色为主），也不应沾染"直播 App"的气质（高饱和霓虹、强刺激 CTA、悬浮红点）。它的气质落点在两者之间——**像一家常年亮着暖灯的独立书店里正在举办的小型读书沙龙**：可信、有温度、不喧哗、会邀请你坐下。
 
 **产品相对位置：**
 
 | 远离 | 靠近 | 远离 |
 |---|---|---|
-| 电子书阅读器（冷、纯文本、灰阶） | **Mighty Rabbit**（书卷感 + 活动氛围 + 克制的社交信号） | 直播平台（霓虹、红点、打赏、高饱和） |
+| 电子书阅读器（冷、纯文本、灰阶） | **同席 (TongXi)**（书卷感 + 活动氛围 + 克制的社交信号） | 直播平台（霓虹、红点、打赏、高饱和） |
 
 **五个品牌关键词：**
 
@@ -2562,7 +2562,7 @@ Material 3 elevation 选用原则：**能用色相分层的地方不用阴影**�
 | 手机号格式错误 | "手机号看起来不太对，再检查一下？" | "手机号格式错误" |
 | 验证码错误 | "验证码不对，还有 {n} 次机会。" | "验证码错误" |
 | 日历权限被拒 | "给个日历权限，就能把这场活动加进日历里了。\n去设置打开" | "权限不足" |
-| 账号被封禁 | "你的账号暂时不能用，\n有疑问联系 support@mightyrabbit.app" | "账号异常" |
+| 账号被封禁 | "你的账号暂时不能用，\n有疑问联系 support@tongxi.app" | "账号异常" |
 
 **文案 Do / Don't：**
 - ✅ 用"你"不用"您"（友好、非严肃）

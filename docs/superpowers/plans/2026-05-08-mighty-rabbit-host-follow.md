@@ -1,4 +1,4 @@
-# Mighty Rabbit — 计划 4：主讲人主页 + 关注 Implementation Plan
+# 同席 (TongXi) — 计划 4：主讲人主页 + 关注 Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -27,7 +27,7 @@
 ## File Structure
 
 ```
-mighty_rabbit/lib/
+tongxi/lib/
 ├── features/
 │   └── follow/                                  # 本计划新增
 │       ├── application/
@@ -79,16 +79,16 @@ mighty_rabbit/lib/
 ### Task 1: FollowRepository
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/follow/data/follow_repository.dart`
-- Create: `mighty_rabbit/test/features/follow/data/follow_repository_test.dart`
+- Create: `tongxi/lib/features/follow/data/follow_repository.dart`
+- Create: `tongxi/test/features/follow/data/follow_repository_test.dart`
 
 - [ ] **Step 1: 先写测试骨架**
 
-创建 `mighty_rabbit/test/features/follow/data/follow_repository_test.dart`：
+创建 `tongxi/test/features/follow/data/follow_repository_test.dart`：
 
 ```dart
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mighty_rabbit/features/follow/data/follow_repository.dart';
+import 'package:tong_xi/features/follow/data/follow_repository.dart';
 
 void main() {
   group('FollowRepository signature contract', () {
@@ -108,7 +108,7 @@ void main() {
 - [ ] **Step 2: 跑测试确认失败**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter test test/features/follow/data/follow_repository_test.dart
 ```
 
@@ -116,12 +116,12 @@ Expected: 编译失败，`FollowRepository` 未定义。
 
 - [ ] **Step 3: 实现 follow_repository.dart**
 
-创建 `mighty_rabbit/lib/features/follow/data/follow_repository.dart`：
+创建 `tongxi/lib/features/follow/data/follow_repository.dart`：
 
 ```dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/core/supabase_client.dart';
-import 'package:mighty_rabbit/features/auth/data/auth_repository.dart';
+import 'package:tong_xi/core/supabase_client.dart';
+import 'package:tong_xi/features/auth/data/auth_repository.dart';
 
 class FollowRepository {
   const FollowRepository();
@@ -219,7 +219,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/follow/data/follow_repository.dart mighty_rabbit/test/features/follow/data/follow_repository_test.dart
+git add tongxi/lib/features/follow/data/follow_repository.dart tongxi/test/features/follow/data/follow_repository_test.dart
 git commit -m "feat(follow): add follow repository"
 ```
 
@@ -228,18 +228,18 @@ git commit -m "feat(follow): add follow repository"
 ### Task 2: Follow Providers
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/follow/application/follow_providers.dart`
+- Create: `tongxi/lib/features/follow/application/follow_providers.dart`
 
 - [ ] **Step 1: 实现 follow_providers.dart**
 
-创建 `mighty_rabbit/lib/features/follow/application/follow_providers.dart`：
+创建 `tongxi/lib/features/follow/application/follow_providers.dart`：
 
 ```dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/features/auth/application/auth_state_provider.dart';
-import 'package:mighty_rabbit/features/follow/data/follow_repository.dart';
-import 'package:mighty_rabbit/features/session/application/session_providers.dart';
-import 'package:mighty_rabbit/features/session/data/session_model.dart';
+import 'package:tong_xi/features/auth/application/auth_state_provider.dart';
+import 'package:tong_xi/features/follow/data/follow_repository.dart';
+import 'package:tong_xi/features/session/application/session_providers.dart';
+import 'package:tong_xi/features/session/data/session_model.dart';
 
 /// 当前用户是否关注了 hostId。未登录时恒为 false。Reactive：auth 状态变化时重建。
 final isFollowingProvider =
@@ -290,7 +290,7 @@ final followedHostsUpcomingSessionsProvider =
 - [ ] **Step 2: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/follow/application
 ```
 
@@ -300,7 +300,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/follow/application/follow_providers.dart
+git add tongxi/lib/features/follow/application/follow_providers.dart
 git commit -m "feat(follow): add follow state providers"
 ```
 
@@ -309,16 +309,16 @@ git commit -m "feat(follow): add follow state providers"
 ### Task 3: FollowController
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/follow/application/follow_controller.dart`
+- Create: `tongxi/lib/features/follow/application/follow_controller.dart`
 
 - [ ] **Step 1: 实现 follow_controller.dart**
 
-创建 `mighty_rabbit/lib/features/follow/application/follow_controller.dart`：
+创建 `tongxi/lib/features/follow/application/follow_controller.dart`：
 
 ```dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/features/follow/application/follow_providers.dart';
-import 'package:mighty_rabbit/features/follow/data/follow_repository.dart';
+import 'package:tong_xi/features/follow/application/follow_providers.dart';
+import 'package:tong_xi/features/follow/data/follow_repository.dart';
 
 /// 负责 follow/unfollow 的 toggle；成功后 invalidate 相关 family。
 class FollowController extends AsyncNotifier<void> {
@@ -360,7 +360,7 @@ final followControllerProvider =
 - [ ] **Step 2: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/follow/application/follow_controller.dart
 ```
 
@@ -370,7 +370,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/follow/application/follow_controller.dart
+git add tongxi/lib/features/follow/application/follow_controller.dart
 git commit -m "feat(follow): add follow controller"
 ```
 
@@ -379,19 +379,19 @@ git commit -m "feat(follow): add follow controller"
 ### Task 4: FollowButton widget
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/follow/presentation/widgets/follow_button.dart`
+- Create: `tongxi/lib/features/follow/presentation/widgets/follow_button.dart`
 
 - [ ] **Step 1: 实现 FollowButton**
 
-创建 `mighty_rabbit/lib/features/follow/presentation/widgets/follow_button.dart`：
+创建 `tongxi/lib/features/follow/presentation/widgets/follow_button.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mighty_rabbit/features/auth/application/auth_state_provider.dart';
-import 'package:mighty_rabbit/features/follow/application/follow_controller.dart';
-import 'package:mighty_rabbit/features/follow/application/follow_providers.dart';
+import 'package:tong_xi/features/auth/application/auth_state_provider.dart';
+import 'package:tong_xi/features/follow/application/follow_controller.dart';
+import 'package:tong_xi/features/follow/application/follow_providers.dart';
 
 /// 关注按钮。未登录时点击跳 /login；登录时切换 follow/unfollow。
 /// 不负责"本人主页不显示"的决策 —— 由上层容器判断是否渲染本组件。
@@ -455,7 +455,7 @@ class FollowButton extends ConsumerWidget {
 - [ ] **Step 2: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/follow/presentation
 ```
 
@@ -465,7 +465,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/follow/presentation/widgets/follow_button.dart
+git add tongxi/lib/features/follow/presentation/widgets/follow_button.dart
 git commit -m "feat(follow): add follow button widget"
 ```
 
@@ -474,21 +474,21 @@ git commit -m "feat(follow): add follow button widget"
 ### Task 5: HostHeader widget
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/host/presentation/widgets/host_header.dart`
+- Create: `tongxi/lib/features/host/presentation/widgets/host_header.dart`
 
 - [ ] **Step 1: 实现 HostHeader**
 
-创建 `mighty_rabbit/lib/features/host/presentation/widgets/host_header.dart`：
+创建 `tongxi/lib/features/host/presentation/widgets/host_header.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mighty_rabbit/features/auth/application/auth_state_provider.dart';
-import 'package:mighty_rabbit/features/follow/application/follow_providers.dart';
-import 'package:mighty_rabbit/features/follow/presentation/widgets/follow_button.dart';
-import 'package:mighty_rabbit/features/profile/data/user_model.dart';
-import 'package:mighty_rabbit/features/session/application/session_providers.dart';
+import 'package:tong_xi/features/auth/application/auth_state_provider.dart';
+import 'package:tong_xi/features/follow/application/follow_providers.dart';
+import 'package:tong_xi/features/follow/presentation/widgets/follow_button.dart';
+import 'package:tong_xi/features/profile/data/user_model.dart';
+import 'package:tong_xi/features/session/application/session_providers.dart';
 
 /// 主讲人主页顶部信息块。
 class HostHeader extends ConsumerWidget {
@@ -597,7 +597,7 @@ class _Stat extends StatelessWidget {
 - [ ] **Step 2: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/host/presentation/widgets/host_header.dart
 ```
 
@@ -607,7 +607,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/host/presentation/widgets/host_header.dart
+git add tongxi/lib/features/host/presentation/widgets/host_header.dart
 git commit -m "feat(host): add host header widget"
 ```
 
@@ -616,20 +616,20 @@ git commit -m "feat(host): add host header widget"
 ### Task 6: HostProfilePage
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/host/presentation/host_profile_page.dart`
+- Create: `tongxi/lib/features/host/presentation/host_profile_page.dart`
 
 - [ ] **Step 1: 实现 HostProfilePage**
 
-创建 `mighty_rabbit/lib/features/host/presentation/host_profile_page.dart`：
+创建 `tongxi/lib/features/host/presentation/host_profile_page.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/features/host/presentation/widgets/host_header.dart';
-import 'package:mighty_rabbit/features/profile/data/profile_repository.dart';
-import 'package:mighty_rabbit/features/session/application/session_providers.dart';
-import 'package:mighty_rabbit/features/session/data/session_model.dart';
-import 'package:mighty_rabbit/features/session/presentation/widgets/session_card.dart';
+import 'package:tong_xi/features/host/presentation/widgets/host_header.dart';
+import 'package:tong_xi/features/profile/data/profile_repository.dart';
+import 'package:tong_xi/features/session/application/session_providers.dart';
+import 'package:tong_xi/features/session/data/session_model.dart';
+import 'package:tong_xi/features/session/presentation/widgets/session_card.dart';
 
 class HostProfilePage extends ConsumerWidget {
   const HostProfilePage({required this.hostId, super.key});
@@ -732,7 +732,7 @@ class _EmptyHint extends StatelessWidget {
 - [ ] **Step 2: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/host
 ```
 
@@ -742,7 +742,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/host/presentation/host_profile_page.dart
+git add tongxi/lib/features/host/presentation/host_profile_page.dart
 git commit -m "feat(host): add host profile page"
 ```
 
@@ -751,7 +751,7 @@ git commit -m "feat(host): add host profile page"
 ### Task 7: Router 接入 HostProfilePage
 
 **Files:**
-- Modify: `mighty_rabbit/lib/router/app_router.dart`
+- Modify: `tongxi/lib/router/app_router.dart`
 
 - [ ] **Step 1: 打开 app_router.dart，定位 `/host/:id` 占位 builder**
 
@@ -762,7 +762,7 @@ Plan 3 中该路由为 `PlaceholderScreen(title: '主讲人')`（或等价占位
 在 `lib/router/app_router.dart` 顶部 import 段加入：
 
 ```dart
-import 'package:mighty_rabbit/features/host/presentation/host_profile_page.dart';
+import 'package:tong_xi/features/host/presentation/host_profile_page.dart';
 ```
 
 找到 `/host/:id` 的 `GoRoute`，将其 builder 从占位替换为：
@@ -778,7 +778,7 @@ GoRoute(
 - [ ] **Step 3: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze
 ```
 
@@ -788,7 +788,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/router/app_router.dart
+git add tongxi/lib/router/app_router.dart
 git commit -m "feat(router): wire host profile page"
 ```
 
@@ -797,19 +797,19 @@ git commit -m "feat(router): wire host profile page"
 ### Task 8: FollowedSessionsSection（发现页关注动态）
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/discover/presentation/widgets/followed_sessions_section.dart`
-- Modify: `mighty_rabbit/lib/features/discover/presentation/discover_page.dart`（Plan 3 产物）
+- Create: `tongxi/lib/features/discover/presentation/widgets/followed_sessions_section.dart`
+- Modify: `tongxi/lib/features/discover/presentation/discover_page.dart`（Plan 3 产物）
 
 - [ ] **Step 1: 实现 FollowedSessionsSection**
 
-创建 `mighty_rabbit/lib/features/discover/presentation/widgets/followed_sessions_section.dart`：
+创建 `tongxi/lib/features/discover/presentation/widgets/followed_sessions_section.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/features/auth/application/auth_state_provider.dart';
-import 'package:mighty_rabbit/features/follow/application/follow_providers.dart';
-import 'package:mighty_rabbit/features/session/presentation/widgets/session_card.dart';
+import 'package:tong_xi/features/auth/application/auth_state_provider.dart';
+import 'package:tong_xi/features/follow/application/follow_providers.dart';
+import 'package:tong_xi/features/session/presentation/widgets/session_card.dart';
 
 /// 发现页顶部"关注的主讲人即将开场"section。
 /// - 未登录：整个 section 隐藏
@@ -851,10 +851,10 @@ class FollowedSessionsSection extends ConsumerWidget {
 
 - [ ] **Step 2: 在 DiscoverPage 顶部挂上 section**
 
-打开 `mighty_rabbit/lib/features/discover/presentation/discover_page.dart`（Plan 3 产物），在主时间线 `ListView` 的 `children` 最前面插入：
+打开 `tongxi/lib/features/discover/presentation/discover_page.dart`（Plan 3 产物），在主时间线 `ListView` 的 `children` 最前面插入：
 
 ```dart
-import 'package:mighty_rabbit/features/discover/presentation/widgets/followed_sessions_section.dart';
+import 'package:tong_xi/features/discover/presentation/widgets/followed_sessions_section.dart';
 
 // ... ListView(children: [
 //   const FollowedSessionsSection(),  // <-- 新增这一行作为第 0 项
@@ -867,7 +867,7 @@ import 'package:mighty_rabbit/features/discover/presentation/widgets/followed_se
 - [ ] **Step 3: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/discover
 ```
 
@@ -877,7 +877,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/discover
+git add tongxi/lib/features/discover
 git commit -m "feat(discover): add followed hosts upcoming section"
 ```
 
@@ -886,20 +886,20 @@ git commit -m "feat(discover): add followed hosts upcoming section"
 ### Task 9: MyProfilePage 新增两个 section
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/profile/presentation/widgets/followed_hosts_strip.dart`
-- Create: `mighty_rabbit/lib/features/profile/presentation/widgets/my_sessions_section.dart`
-- Modify: `mighty_rabbit/lib/features/profile/presentation/my_profile_page.dart`
+- Create: `tongxi/lib/features/profile/presentation/widgets/followed_hosts_strip.dart`
+- Create: `tongxi/lib/features/profile/presentation/widgets/my_sessions_section.dart`
+- Modify: `tongxi/lib/features/profile/presentation/my_profile_page.dart`
 
 - [ ] **Step 1: 实现 FollowedHostsStrip**
 
-创建 `mighty_rabbit/lib/features/profile/presentation/widgets/followed_hosts_strip.dart`：
+创建 `tongxi/lib/features/profile/presentation/widgets/followed_hosts_strip.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mighty_rabbit/features/follow/application/follow_providers.dart';
-import 'package:mighty_rabbit/features/profile/data/profile_repository.dart';
+import 'package:tong_xi/features/follow/application/follow_providers.dart';
+import 'package:tong_xi/features/profile/data/profile_repository.dart';
 
 /// "我关注的"横滑条。头像 + 昵称，点头像跳 /host/:id。
 class FollowedHostsStrip extends ConsumerWidget {
@@ -989,14 +989,14 @@ class _HostAvatarTile extends ConsumerWidget {
 
 - [ ] **Step 2: 实现 MySessionsSection**
 
-创建 `mighty_rabbit/lib/features/profile/presentation/widgets/my_sessions_section.dart`：
+创建 `tongxi/lib/features/profile/presentation/widgets/my_sessions_section.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/features/auth/application/auth_state_provider.dart';
-import 'package:mighty_rabbit/features/session/application/session_providers.dart';
-import 'package:mighty_rabbit/features/session/presentation/widgets/session_card.dart';
+import 'package:tong_xi/features/auth/application/auth_state_provider.dart';
+import 'package:tong_xi/features/session/application/session_providers.dart';
+import 'package:tong_xi/features/session/presentation/widgets/session_card.dart';
 
 /// "我发布的场次" section。未做过主讲人（list 为空）时整块隐藏。
 class MySessionsSection extends ConsumerWidget {
@@ -1036,11 +1036,11 @@ class MySessionsSection extends ConsumerWidget {
 
 - [ ] **Step 3: 修改 MyProfilePage，接入两个 section**
 
-打开 `mighty_rabbit/lib/features/profile/presentation/my_profile_page.dart`（Plan 2 产物）。在 import 段加入：
+打开 `tongxi/lib/features/profile/presentation/my_profile_page.dart`（Plan 2 产物）。在 import 段加入：
 
 ```dart
-import 'package:mighty_rabbit/features/profile/presentation/widgets/followed_hosts_strip.dart';
-import 'package:mighty_rabbit/features/profile/presentation/widgets/my_sessions_section.dart';
+import 'package:tong_xi/features/profile/presentation/widgets/followed_hosts_strip.dart';
+import 'package:tong_xi/features/profile/presentation/widgets/my_sessions_section.dart';
 ```
 
 在已登录分支的 `ListView` children 中，现有头像/昵称/bio 之后加入：
@@ -1061,7 +1061,7 @@ const SizedBox(height: 32),
 - [ ] **Step 4: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/profile
 ```
 
@@ -1071,7 +1071,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/profile/presentation
+git add tongxi/lib/features/profile/presentation
 git commit -m "feat(profile): add followed hosts strip and my sessions section"
 ```
 
@@ -1080,22 +1080,22 @@ git commit -m "feat(profile): add followed hosts strip and my sessions section"
 ### Task 10: Widget test — FollowButton 交互
 
 **Files:**
-- Create: `mighty_rabbit/test/features/follow/presentation/follow_button_test.dart`
+- Create: `tongxi/test/features/follow/presentation/follow_button_test.dart`
 
 - [ ] **Step 1: 写 widget 测试**
 
-创建 `mighty_rabbit/test/features/follow/presentation/follow_button_test.dart`：
+创建 `tongxi/test/features/follow/presentation/follow_button_test.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mighty_rabbit/features/auth/application/auth_state_provider.dart';
-import 'package:mighty_rabbit/features/follow/application/follow_controller.dart';
-import 'package:mighty_rabbit/features/follow/application/follow_providers.dart';
-import 'package:mighty_rabbit/features/follow/data/follow_repository.dart';
-import 'package:mighty_rabbit/features/follow/presentation/widgets/follow_button.dart';
+import 'package:tong_xi/features/auth/application/auth_state_provider.dart';
+import 'package:tong_xi/features/follow/application/follow_controller.dart';
+import 'package:tong_xi/features/follow/application/follow_providers.dart';
+import 'package:tong_xi/features/follow/data/follow_repository.dart';
+import 'package:tong_xi/features/follow/presentation/widgets/follow_button.dart';
 
 class _FakeRepo implements FollowRepository {
   _FakeRepo({bool following = false}) : _following = following;
@@ -1208,7 +1208,7 @@ void main() {
 - [ ] **Step 2: 跑测试**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter test test/features/follow/presentation/follow_button_test.dart
 ```
 
@@ -1218,7 +1218,7 @@ Expected: `All tests passed!`（3 tests）
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/test/features/follow/presentation/follow_button_test.dart
+git add tongxi/test/features/follow/presentation/follow_button_test.dart
 git commit -m "test(follow): add follow button widget tests"
 ```
 
@@ -1227,7 +1227,7 @@ git commit -m "test(follow): add follow button widget tests"
 ### Task 11: Integration test — 跨用户关注动态
 
 **Files:**
-- Create: `mighty_rabbit/integration_test/follow_flow_test.dart`
+- Create: `tongxi/integration_test/follow_flow_test.dart`
 
 - [ ] **Step 1: 准备本地 test OTP（两位用户）**
 
@@ -1249,15 +1249,15 @@ supabase start
 
 - [ ] **Step 2: 写 integration test**
 
-创建 `mighty_rabbit/integration_test/follow_flow_test.dart`：
+创建 `tongxi/integration_test/follow_flow_test.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:mighty_rabbit/app.dart';
-import 'package:mighty_rabbit/core/supabase_client.dart';
+import 'package:tong_xi/app.dart';
+import 'package:tong_xi/core/supabase_client.dart';
 
 Future<String> _signIn({
   required WidgetTester tester,
@@ -1299,7 +1299,7 @@ void main() {
       await _signOut();
 
       // --- UserB 登录并发一场 upcoming session ---
-      await tester.pumpWidget(const ProviderScope(child: MightyRabbitApp()));
+      await tester.pumpWidget(const ProviderScope(child: TongXiApp()));
       await tester.pumpAndSettle();
       final userBId =
           await _signIn(tester: tester, phone: '+8613800000002', code: '222222');
@@ -1321,7 +1321,7 @@ void main() {
       await _signOut();
 
       // --- UserA 登录 ---
-      await tester.pumpWidget(const ProviderScope(child: MightyRabbitApp()));
+      await tester.pumpWidget(const ProviderScope(child: TongXiApp()));
       await tester.pumpAndSettle();
       await _signIn(tester: tester, phone: '+8613812345678', code: '123456');
 
@@ -1355,7 +1355,7 @@ void main() {
 - [ ] **Step 3: 跑测试**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter test integration_test/follow_flow_test.dart \
   --dart-define=SUPABASE_URL=http://127.0.0.1:54321 \
   --dart-define=SUPABASE_ANON_KEY=<本地 anon key>
@@ -1367,7 +1367,7 @@ Expected: `All tests passed!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/integration_test/follow_flow_test.dart supabase/config.toml
+git add tongxi/integration_test/follow_flow_test.dart supabase/config.toml
 git commit -m "test(follow): add cross-user follow discover integration test"
 ```
 
@@ -1377,7 +1377,7 @@ git commit -m "test(follow): add cross-user follow discover integration test"
 
 ### 功能性
 
-- [ ] `flutter analyze` 在 `mighty_rabbit/` 下无任何警告或错误
+- [ ] `flutter analyze` 在 `tongxi/` 下无任何警告或错误
 - [ ] `flutter test` 全绿，含 `follow_repository_test.dart`（5 个签名断言）和 `follow_button_test.dart`（3 个交互断言）
 - [ ] `flutter test integration_test/follow_flow_test.dart` 通过
 - [ ] CI 推送后依然绿

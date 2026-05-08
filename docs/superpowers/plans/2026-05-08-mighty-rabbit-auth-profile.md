@@ -1,4 +1,4 @@
-# Mighty Rabbit — 计划 2：认证 + 用户主页 Implementation Plan
+# 同席 (TongXi) — 计划 2：认证 + 用户主页 Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -23,7 +23,7 @@
 ## File Structure
 
 ```
-mighty_rabbit/lib/
+tongxi/lib/
 ├── features/
 │   └── auth/
 │       ├── application/
@@ -174,7 +174,7 @@ git commit -m "feat(db): add user auto-provision trigger and avatars bucket"
 ### Task 2: 新增依赖
 
 **Files:**
-- Modify: `mighty_rabbit/pubspec.yaml`
+- Modify: `tongxi/pubspec.yaml`
 
 - [ ] **Step 1: 增加依赖**
 
@@ -189,7 +189,7 @@ dependencies:
 - [ ] **Step 2: 拉取**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter pub get
 flutter analyze
 ```
@@ -198,7 +198,7 @@ Expected: `No issues found!`
 
 - [ ] **Step 3: iOS Info.plist 权限文案**
 
-编辑 `mighty_rabbit/ios/Runner/Info.plist`，在 `</dict>` 前插入：
+编辑 `tongxi/ios/Runner/Info.plist`，在 `</dict>` 前插入：
 
 ```xml
 <key>NSPhotoLibraryUsageDescription</key>
@@ -211,7 +211,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/pubspec.yaml mighty_rabbit/ios/Runner/Info.plist
+git add tongxi/pubspec.yaml tongxi/ios/Runner/Info.plist
 git commit -m "chore: add image_picker dep and ios privacy strings"
 ```
 
@@ -220,16 +220,16 @@ git commit -m "chore: add image_picker dep and ios privacy strings"
 ### Task 3: UserModel 业务数据类
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/profile/data/user_model.dart`
-- Create: `mighty_rabbit/test/features/profile/data/user_model_test.dart`
+- Create: `tongxi/lib/features/profile/data/user_model.dart`
+- Create: `tongxi/test/features/profile/data/user_model_test.dart`
 
 - [ ] **Step 1: 写测试**
 
-创建 `mighty_rabbit/test/features/profile/data/user_model_test.dart`：
+创建 `tongxi/test/features/profile/data/user_model_test.dart`：
 
 ```dart
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mighty_rabbit/features/profile/data/user_model.dart';
+import 'package:tong_xi/features/profile/data/user_model.dart';
 
 void main() {
   group('UserModel', () {
@@ -283,7 +283,7 @@ void main() {
 - [ ] **Step 2: 跑测试确认失败**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter test test/features/profile/data/user_model_test.dart
 ```
 
@@ -291,7 +291,7 @@ Expected: 编译错误，`UserModel` 未定义。
 
 - [ ] **Step 3: 实现 user_model.dart**
 
-创建 `mighty_rabbit/lib/features/profile/data/user_model.dart`：
+创建 `tongxi/lib/features/profile/data/user_model.dart`：
 
 ```dart
 class UserModel {
@@ -353,7 +353,7 @@ Expected: `All tests passed!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/profile/data/user_model.dart mighty_rabbit/test/features/profile/data/user_model_test.dart
+git add tongxi/lib/features/profile/data/user_model.dart tongxi/test/features/profile/data/user_model_test.dart
 git commit -m "feat(profile): add user model"
 ```
 
@@ -362,15 +362,15 @@ git commit -m "feat(profile): add user model"
 ### Task 4: AuthRepository
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/auth/data/auth_repository.dart`
+- Create: `tongxi/lib/features/auth/data/auth_repository.dart`
 
 - [ ] **Step 1: 实现 auth_repository.dart**
 
-创建 `mighty_rabbit/lib/features/auth/data/auth_repository.dart`：
+创建 `tongxi/lib/features/auth/data/auth_repository.dart`：
 
 ```dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/core/supabase_client.dart';
+import 'package:tong_xi/core/supabase_client.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AuthRepository {
@@ -406,7 +406,7 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
 - [ ] **Step 2: 验证分析**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/auth/data/auth_repository.dart
 ```
 
@@ -416,7 +416,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/auth/data/auth_repository.dart
+git add tongxi/lib/features/auth/data/auth_repository.dart
 git commit -m "feat(auth): add auth repository"
 ```
 
@@ -425,15 +425,15 @@ git commit -m "feat(auth): add auth repository"
 ### Task 5: Auth 状态 Provider
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/auth/application/auth_state_provider.dart`
+- Create: `tongxi/lib/features/auth/application/auth_state_provider.dart`
 
 - [ ] **Step 1: 实现**
 
-创建 `mighty_rabbit/lib/features/auth/application/auth_state_provider.dart`：
+创建 `tongxi/lib/features/auth/application/auth_state_provider.dart`：
 
 ```dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/features/auth/data/auth_repository.dart';
+import 'package:tong_xi/features/auth/data/auth_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Stream of auth state changes. Starts with current value.
@@ -457,7 +457,7 @@ final isSignedInProvider = Provider<bool>((ref) {
 - [ ] **Step 2: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/auth/application
 ```
 
@@ -467,7 +467,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/auth/application/auth_state_provider.dart
+git add tongxi/lib/features/auth/application/auth_state_provider.dart
 git commit -m "feat(auth): add auth state providers"
 ```
 
@@ -476,15 +476,15 @@ git commit -m "feat(auth): add auth state providers"
 ### Task 6: AuthController（登录流程状态机）
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/auth/application/auth_controller.dart`
+- Create: `tongxi/lib/features/auth/application/auth_controller.dart`
 
 - [ ] **Step 1: 实现**
 
-创建 `mighty_rabbit/lib/features/auth/application/auth_controller.dart`：
+创建 `tongxi/lib/features/auth/application/auth_controller.dart`：
 
 ```dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/features/auth/data/auth_repository.dart';
+import 'package:tong_xi/features/auth/data/auth_repository.dart';
 
 class AuthController extends AsyncNotifier<void> {
   @override
@@ -521,7 +521,7 @@ final authControllerProvider =
 - [ ] **Step 2: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/auth/application/auth_controller.dart
 ```
 
@@ -531,7 +531,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/auth/application/auth_controller.dart
+git add tongxi/lib/features/auth/application/auth_controller.dart
 git commit -m "feat(auth): add auth controller"
 ```
 
@@ -540,17 +540,17 @@ git commit -m "feat(auth): add auth controller"
 ### Task 7: LoginPage（手机号输入）
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/auth/presentation/login_page.dart`
+- Create: `tongxi/lib/features/auth/presentation/login_page.dart`
 
 - [ ] **Step 1: 实现 LoginPage**
 
-创建 `mighty_rabbit/lib/features/auth/presentation/login_page.dart`：
+创建 `tongxi/lib/features/auth/presentation/login_page.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mighty_rabbit/features/auth/application/auth_controller.dart';
+import 'package:tong_xi/features/auth/application/auth_controller.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -587,7 +587,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   Widget build(BuildContext context) {
     final async = ref.watch(authControllerProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('登录 Mighty Rabbit')),
+      appBar: AppBar(title: const Text('登录 同席 (TongXi)')),
       body: Padding(
         padding: const EdgeInsets.all(24),
         child: Form(
@@ -631,7 +631,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 - [ ] **Step 2: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/auth/presentation/login_page.dart
 ```
 
@@ -641,7 +641,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/auth/presentation/login_page.dart
+git add tongxi/lib/features/auth/presentation/login_page.dart
 git commit -m "feat(auth): add login page"
 ```
 
@@ -650,17 +650,17 @@ git commit -m "feat(auth): add login page"
 ### Task 8: OtpVerifyPage（验证码输入）
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/auth/presentation/otp_verify_page.dart`
+- Create: `tongxi/lib/features/auth/presentation/otp_verify_page.dart`
 
 - [ ] **Step 1: 实现**
 
-创建 `mighty_rabbit/lib/features/auth/presentation/otp_verify_page.dart`：
+创建 `tongxi/lib/features/auth/presentation/otp_verify_page.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mighty_rabbit/features/auth/application/auth_controller.dart';
+import 'package:tong_xi/features/auth/application/auth_controller.dart';
 
 class OtpVerifyPage extends ConsumerStatefulWidget {
   const OtpVerifyPage({required this.phone, super.key});
@@ -738,7 +738,7 @@ class _OtpVerifyPageState extends ConsumerState<OtpVerifyPage> {
 - [ ] **Step 2: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/auth/presentation/otp_verify_page.dart
 ```
 
@@ -748,7 +748,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/auth/presentation/otp_verify_page.dart
+git add tongxi/lib/features/auth/presentation/otp_verify_page.dart
 git commit -m "feat(auth): add otp verify page"
 ```
 
@@ -757,17 +757,17 @@ git commit -m "feat(auth): add otp verify page"
 ### Task 9: ProfileRepository
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/profile/data/profile_repository.dart`
+- Create: `tongxi/lib/features/profile/data/profile_repository.dart`
 
 - [ ] **Step 1: 实现**
 
-创建 `mighty_rabbit/lib/features/profile/data/profile_repository.dart`：
+创建 `tongxi/lib/features/profile/data/profile_repository.dart`：
 
 ```dart
 import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/core/supabase_client.dart';
-import 'package:mighty_rabbit/features/profile/data/user_model.dart';
+import 'package:tong_xi/core/supabase_client.dart';
+import 'package:tong_xi/features/profile/data/user_model.dart';
 
 class ProfileRepository {
   const ProfileRepository();
@@ -822,7 +822,7 @@ final profileByIdProvider =
 - [ ] **Step 2: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/profile/data/profile_repository.dart
 ```
 
@@ -832,7 +832,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/profile/data/profile_repository.dart
+git add tongxi/lib/features/profile/data/profile_repository.dart
 git commit -m "feat(profile): add profile repository"
 ```
 
@@ -841,19 +841,19 @@ git commit -m "feat(profile): add profile repository"
 ### Task 10: MyProfilePage（我的 Tab）
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/profile/presentation/my_profile_page.dart`
+- Create: `tongxi/lib/features/profile/presentation/my_profile_page.dart`
 
 - [ ] **Step 1: 实现**
 
-创建 `mighty_rabbit/lib/features/profile/presentation/my_profile_page.dart`：
+创建 `tongxi/lib/features/profile/presentation/my_profile_page.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mighty_rabbit/features/auth/application/auth_controller.dart';
-import 'package:mighty_rabbit/features/auth/application/auth_state_provider.dart';
-import 'package:mighty_rabbit/features/profile/data/profile_repository.dart';
+import 'package:tong_xi/features/auth/application/auth_controller.dart';
+import 'package:tong_xi/features/auth/application/auth_state_provider.dart';
+import 'package:tong_xi/features/profile/data/profile_repository.dart';
 
 class MyProfilePage extends ConsumerWidget {
   const MyProfilePage({super.key});
@@ -922,7 +922,7 @@ class MyProfilePage extends ConsumerWidget {
 - [ ] **Step 2: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/profile/presentation/my_profile_page.dart
 ```
 
@@ -932,7 +932,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/profile/presentation/my_profile_page.dart
+git add tongxi/lib/features/profile/presentation/my_profile_page.dart
 git commit -m "feat(profile): add my profile page"
 ```
 
@@ -941,11 +941,11 @@ git commit -m "feat(profile): add my profile page"
 ### Task 11: AvatarPicker 组件
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/profile/presentation/widgets/avatar_picker.dart`
+- Create: `tongxi/lib/features/profile/presentation/widgets/avatar_picker.dart`
 
 - [ ] **Step 1: 实现**
 
-创建 `mighty_rabbit/lib/features/profile/presentation/widgets/avatar_picker.dart`：
+创建 `tongxi/lib/features/profile/presentation/widgets/avatar_picker.dart`：
 
 ```dart
 import 'dart:io';
@@ -1009,7 +1009,7 @@ class AvatarPicker extends StatelessWidget {
 - [ ] **Step 2: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/profile/presentation/widgets/avatar_picker.dart
 ```
 
@@ -1019,7 +1019,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/profile/presentation/widgets/avatar_picker.dart
+git add tongxi/lib/features/profile/presentation/widgets/avatar_picker.dart
 git commit -m "feat(profile): add avatar picker widget"
 ```
 
@@ -1028,18 +1028,18 @@ git commit -m "feat(profile): add avatar picker widget"
 ### Task 12: ProfileEditPage
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/profile/application/profile_controller.dart`
-- Create: `mighty_rabbit/lib/features/profile/presentation/profile_edit_page.dart`
+- Create: `tongxi/lib/features/profile/application/profile_controller.dart`
+- Create: `tongxi/lib/features/profile/presentation/profile_edit_page.dart`
 
 - [ ] **Step 1: 写 ProfileController**
 
-创建 `mighty_rabbit/lib/features/profile/application/profile_controller.dart`：
+创建 `tongxi/lib/features/profile/application/profile_controller.dart`：
 
 ```dart
 import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/features/profile/data/profile_repository.dart';
-import 'package:mighty_rabbit/features/profile/data/user_model.dart';
+import 'package:tong_xi/features/profile/data/profile_repository.dart';
+import 'package:tong_xi/features/profile/data/user_model.dart';
 
 class ProfileController extends AsyncNotifier<void> {
   @override
@@ -1081,17 +1081,17 @@ final profileControllerProvider =
 
 - [ ] **Step 2: 写 ProfileEditPage**
 
-创建 `mighty_rabbit/lib/features/profile/presentation/profile_edit_page.dart`：
+创建 `tongxi/lib/features/profile/presentation/profile_edit_page.dart`：
 
 ```dart
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mighty_rabbit/features/auth/application/auth_state_provider.dart';
-import 'package:mighty_rabbit/features/profile/application/profile_controller.dart';
-import 'package:mighty_rabbit/features/profile/data/profile_repository.dart';
-import 'package:mighty_rabbit/features/profile/presentation/widgets/avatar_picker.dart';
+import 'package:tong_xi/features/auth/application/auth_state_provider.dart';
+import 'package:tong_xi/features/profile/application/profile_controller.dart';
+import 'package:tong_xi/features/profile/data/profile_repository.dart';
+import 'package:tong_xi/features/profile/presentation/widgets/avatar_picker.dart';
 
 class ProfileEditPage extends ConsumerStatefulWidget {
   const ProfileEditPage({super.key});
@@ -1199,7 +1199,7 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
 - [ ] **Step 3: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/profile
 ```
 
@@ -1209,7 +1209,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/profile
+git add tongxi/lib/features/profile
 git commit -m "feat(profile): add profile edit page and controller"
 ```
 
@@ -1218,23 +1218,23 @@ git commit -m "feat(profile): add profile edit page and controller"
 ### Task 13: 路由接入（新增登录/编辑路由 + redirect 守卫）
 
 **Files:**
-- Modify: `mighty_rabbit/lib/router/app_router.dart`
+- Modify: `tongxi/lib/router/app_router.dart`
 
 - [ ] **Step 1: 重写 app_router.dart**
 
-覆盖 `mighty_rabbit/lib/router/app_router.dart`：
+覆盖 `tongxi/lib/router/app_router.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mighty_rabbit/features/auth/application/auth_state_provider.dart';
-import 'package:mighty_rabbit/features/auth/presentation/login_page.dart';
-import 'package:mighty_rabbit/features/auth/presentation/otp_verify_page.dart';
-import 'package:mighty_rabbit/features/profile/presentation/my_profile_page.dart';
-import 'package:mighty_rabbit/features/profile/presentation/profile_edit_page.dart';
-import 'package:mighty_rabbit/features/shell/placeholder_screen.dart';
-import 'package:mighty_rabbit/features/shell/shell_scaffold.dart';
+import 'package:tong_xi/features/auth/application/auth_state_provider.dart';
+import 'package:tong_xi/features/auth/presentation/login_page.dart';
+import 'package:tong_xi/features/auth/presentation/otp_verify_page.dart';
+import 'package:tong_xi/features/profile/presentation/my_profile_page.dart';
+import 'package:tong_xi/features/profile/presentation/profile_edit_page.dart';
+import 'package:tong_xi/features/shell/placeholder_screen.dart';
+import 'package:tong_xi/features/shell/shell_scaffold.dart';
 
 class AppRoutes {
   const AppRoutes._();
@@ -1328,7 +1328,7 @@ class _AuthNotifier extends ChangeNotifier {
 - [ ] **Step 2: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze
 ```
 
@@ -1338,7 +1338,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/router/app_router.dart
+git add tongxi/lib/router/app_router.dart
 git commit -m "feat(router): add auth routes and redirect guard"
 ```
 
@@ -1347,19 +1347,19 @@ git commit -m "feat(router): add auth routes and redirect guard"
 ### Task 14: 集成测试：登录闭环
 
 **Files:**
-- Create: `mighty_rabbit/integration_test/auth_flow_test.dart`
+- Create: `tongxi/integration_test/auth_flow_test.dart`
 
 - [ ] **Step 1: 写集成测试**
 
-创建 `mighty_rabbit/integration_test/auth_flow_test.dart`：
+创建 `tongxi/integration_test/auth_flow_test.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/app.dart';
-import 'package:mighty_rabbit/core/supabase_client.dart';
+import 'package:tong_xi/app.dart';
+import 'package:tong_xi/core/supabase_client.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -1375,7 +1375,7 @@ void main() {
     );
     await supabase.auth.signOut();
 
-    await tester.pumpWidget(const ProviderScope(child: MightyRabbitApp()));
+    await tester.pumpWidget(const ProviderScope(child: TongXiApp()));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('我的'));
@@ -1386,7 +1386,7 @@ void main() {
     await tester.tap(find.text('登录 / 注册'));
     await tester.pumpAndSettle();
 
-    expect(find.text('登录 Mighty Rabbit'), findsOneWidget);
+    expect(find.text('登录 同席 (TongXi)'), findsOneWidget);
     expect(find.text('获取验证码'), findsOneWidget);
   });
 }
@@ -1397,7 +1397,7 @@ void main() {
 - [ ] **Step 2: 跑测试**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter test integration_test/auth_flow_test.dart \
   --dart-define=SUPABASE_URL=http://127.0.0.1:54321 \
   --dart-define=SUPABASE_ANON_KEY=<本地 anon key>
@@ -1409,7 +1409,7 @@ Expected: `All tests passed!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/integration_test/auth_flow_test.dart
+git add tongxi/integration_test/auth_flow_test.dart
 git commit -m "test: add auth flow navigation integration test"
 ```
 
@@ -1438,7 +1438,7 @@ supabase start
 - [ ] **Step 3: 跑 App 走完黄金路径**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter run \
   --dart-define=SUPABASE_URL=http://127.0.0.1:54321 \
   --dart-define=SUPABASE_ANON_KEY=<anon key>

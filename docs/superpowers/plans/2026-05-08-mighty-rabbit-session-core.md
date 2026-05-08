@@ -1,4 +1,4 @@
-# Mighty Rabbit — 计划 3：场次核心 Implementation Plan
+# 同席 (TongXi) — 计划 3：场次核心 Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -28,7 +28,7 @@
 ## File Structure
 
 ```
-mighty_rabbit/lib/features/session/
+tongxi/lib/features/session/
 ├── application/
 │   ├── publish_session_controller.dart    # 发布/编辑 AsyncNotifier
 │   └── session_providers.dart             # 所有派生 Provider 集中
@@ -65,16 +65,16 @@ supabase/migrations/
 ### Task 1: SessionModel + enum
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/session/data/session_model.dart`
-- Create: `mighty_rabbit/test/features/session/data/session_model_test.dart`
+- Create: `tongxi/lib/features/session/data/session_model.dart`
+- Create: `tongxi/test/features/session/data/session_model_test.dart`
 
 - [ ] **Step 1: 写测试**
 
-创建 `mighty_rabbit/test/features/session/data/session_model_test.dart`：
+创建 `tongxi/test/features/session/data/session_model_test.dart`：
 
 ```dart
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mighty_rabbit/features/session/data/session_model.dart';
+import 'package:tong_xi/features/session/data/session_model.dart';
 
 void main() {
   group('Session', () {
@@ -139,7 +139,7 @@ void main() {
 - [ ] **Step 2: 跑测试确认失败**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter test test/features/session/data/session_model_test.dart
 ```
 
@@ -147,7 +147,7 @@ Expected: 编译失败，`Session` 未定义。
 
 - [ ] **Step 3: 实现 session_model.dart**
 
-创建 `mighty_rabbit/lib/features/session/data/session_model.dart`：
+创建 `tongxi/lib/features/session/data/session_model.dart`：
 
 ```dart
 enum SessionStatus { scheduled, live, ended, cancelled }
@@ -263,8 +263,8 @@ Expected: `All tests passed!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/session/data/session_model.dart \
-        mighty_rabbit/test/features/session/data/session_model_test.dart
+git add tongxi/lib/features/session/data/session_model.dart \
+        tongxi/test/features/session/data/session_model_test.dart
 git commit -m "feat(session): add session model and enums"
 ```
 
@@ -273,9 +273,9 @@ git commit -m "feat(session): add session model and enums"
 ### Task 2: 分类常量 + CategoryChip / CategoryPicker widget
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/session/data/categories.dart`
-- Create: `mighty_rabbit/lib/features/session/presentation/widgets/category_chip.dart`
-- Create: `mighty_rabbit/lib/features/session/presentation/widgets/category_picker.dart`
+- Create: `tongxi/lib/features/session/data/categories.dart`
+- Create: `tongxi/lib/features/session/presentation/widgets/category_chip.dart`
+- Create: `tongxi/lib/features/session/presentation/widgets/category_picker.dart`
 
 - [ ] **Step 1: 实现 categories.dart**
 
@@ -300,7 +300,7 @@ class Categories {
 
 - [ ] **Step 2: 实现 CategoryChip**
 
-创建 `mighty_rabbit/lib/features/session/presentation/widgets/category_chip.dart`：
+创建 `tongxi/lib/features/session/presentation/widgets/category_chip.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
@@ -341,12 +341,12 @@ class CategoryChip extends StatelessWidget {
 
 - [ ] **Step 3: 实现 CategoryPicker**
 
-创建 `mighty_rabbit/lib/features/session/presentation/widgets/category_picker.dart`：
+创建 `tongxi/lib/features/session/presentation/widgets/category_picker.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
-import 'package:mighty_rabbit/features/session/data/categories.dart';
-import 'package:mighty_rabbit/features/session/presentation/widgets/category_chip.dart';
+import 'package:tong_xi/features/session/data/categories.dart';
+import 'package:tong_xi/features/session/presentation/widgets/category_chip.dart';
 
 class CategoryPicker extends StatelessWidget {
   const CategoryPicker({
@@ -378,7 +378,7 @@ class CategoryPicker extends StatelessWidget {
 - [ ] **Step 4: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/session
 ```
 
@@ -388,9 +388,9 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/session/data/categories.dart \
-        mighty_rabbit/lib/features/session/presentation/widgets/category_chip.dart \
-        mighty_rabbit/lib/features/session/presentation/widgets/category_picker.dart
+git add tongxi/lib/features/session/data/categories.dart \
+        tongxi/lib/features/session/presentation/widgets/category_chip.dart \
+        tongxi/lib/features/session/presentation/widgets/category_picker.dart
 git commit -m "feat(session): add categories constant and picker widgets"
 ```
 
@@ -535,15 +535,15 @@ git commit -m "feat(db): add covers storage bucket and policies"
 ### Task 5: SessionRepository
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/session/data/session_repository.dart`
+- Create: `tongxi/lib/features/session/data/session_repository.dart`
 
 - [ ] **Step 1: 实现**
 
 ```dart
 import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/core/supabase_client.dart';
-import 'package:mighty_rabbit/features/session/data/session_model.dart';
+import 'package:tong_xi/core/supabase_client.dart';
+import 'package:tong_xi/features/session/data/session_model.dart';
 
 class SessionRepository {
   const SessionRepository();
@@ -672,7 +672,7 @@ final sessionRepositoryProvider = Provider<SessionRepository>((ref) {
 - [ ] **Step 2: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/session/data/session_repository.dart
 ```
 
@@ -682,7 +682,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/session/data/session_repository.dart
+git add tongxi/lib/features/session/data/session_repository.dart
 git commit -m "feat(session): add session repository"
 ```
 
@@ -691,14 +691,14 @@ git commit -m "feat(session): add session repository"
 ### Task 6: 派生 Providers
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/session/application/session_providers.dart`
+- Create: `tongxi/lib/features/session/application/session_providers.dart`
 
 - [ ] **Step 1: 实现**
 
 ```dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/features/session/data/session_model.dart';
-import 'package:mighty_rabbit/features/session/data/session_repository.dart';
+import 'package:tong_xi/features/session/data/session_model.dart';
+import 'package:tong_xi/features/session/data/session_repository.dart';
 
 final sessionByIdProvider =
     FutureProvider.family<Session?, String>((ref, id) async {
@@ -728,7 +728,7 @@ final sessionSearchProvider =
 - [ ] **Step 2: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/session/application
 ```
 
@@ -738,7 +738,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/session/application/session_providers.dart
+git add tongxi/lib/features/session/application/session_providers.dart
 git commit -m "feat(session): add derived providers"
 ```
 
@@ -747,7 +747,7 @@ git commit -m "feat(session): add derived providers"
 ### Task 7: SessionCard widget
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/session/presentation/widgets/session_card.dart`
+- Create: `tongxi/lib/features/session/presentation/widgets/session_card.dart`
 
 - [ ] **Step 1: 实现**
 
@@ -755,8 +755,8 @@ git commit -m "feat(session): add derived providers"
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mighty_rabbit/features/profile/data/profile_repository.dart';
-import 'package:mighty_rabbit/features/session/data/session_model.dart';
+import 'package:tong_xi/features/profile/data/profile_repository.dart';
+import 'package:tong_xi/features/session/data/session_model.dart';
 
 class SessionCard extends ConsumerWidget {
   const SessionCard({required this.session, super.key});
@@ -842,7 +842,7 @@ class SessionCard extends ConsumerWidget {
 - [ ] **Step 2: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/session/presentation/widgets/session_card.dart
 ```
 
@@ -852,7 +852,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/session/presentation/widgets/session_card.dart
+git add tongxi/lib/features/session/presentation/widgets/session_card.dart
 git commit -m "feat(session): add session card widget"
 ```
 
@@ -861,7 +861,7 @@ git commit -m "feat(session): add session card widget"
 ### Task 8: DiscoverPage
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/session/presentation/discover_page.dart`
+- Create: `tongxi/lib/features/session/presentation/discover_page.dart`
 
 - [ ] **Step 1: 实现**
 
@@ -869,11 +869,11 @@ git commit -m "feat(session): add session card widget"
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mighty_rabbit/features/session/application/session_providers.dart';
-import 'package:mighty_rabbit/features/session/data/categories.dart';
-import 'package:mighty_rabbit/features/session/data/session_model.dart';
-import 'package:mighty_rabbit/features/session/presentation/widgets/category_chip.dart';
-import 'package:mighty_rabbit/features/session/presentation/widgets/session_card.dart';
+import 'package:tong_xi/features/session/application/session_providers.dart';
+import 'package:tong_xi/features/session/data/categories.dart';
+import 'package:tong_xi/features/session/data/session_model.dart';
+import 'package:tong_xi/features/session/presentation/widgets/category_chip.dart';
+import 'package:tong_xi/features/session/presentation/widgets/session_card.dart';
 
 enum _Bucket { today, tomorrow, thisWeek }
 
@@ -964,7 +964,7 @@ class DiscoverPage extends ConsumerWidget {
 - [ ] **Step 2: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/session/presentation/discover_page.dart
 ```
 
@@ -974,7 +974,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/session/presentation/discover_page.dart
+git add tongxi/lib/features/session/presentation/discover_page.dart
 git commit -m "feat(session): add discover page"
 ```
 
@@ -983,15 +983,15 @@ git commit -m "feat(session): add discover page"
 ### Task 9: CategoryBrowsePage
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/session/presentation/category_browse_page.dart`
+- Create: `tongxi/lib/features/session/presentation/category_browse_page.dart`
 
 - [ ] **Step 1: 实现**
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/features/session/application/session_providers.dart';
-import 'package:mighty_rabbit/features/session/presentation/widgets/session_card.dart';
+import 'package:tong_xi/features/session/application/session_providers.dart';
+import 'package:tong_xi/features/session/presentation/widgets/session_card.dart';
 
 class CategoryBrowsePage extends ConsumerWidget {
   const CategoryBrowsePage({required this.category, super.key});
@@ -1024,14 +1024,14 @@ class CategoryBrowsePage extends ConsumerWidget {
 - [ ] **Step 2: 验证 + Commit**
 
 ```bash
-cd mighty_rabbit && flutter analyze lib/features/session/presentation/category_browse_page.dart
+cd tongxi && flutter analyze lib/features/session/presentation/category_browse_page.dart
 ```
 
 Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/session/presentation/category_browse_page.dart
+git add tongxi/lib/features/session/presentation/category_browse_page.dart
 git commit -m "feat(session): add category browse page"
 ```
 
@@ -1040,7 +1040,7 @@ git commit -m "feat(session): add category browse page"
 ### Task 10: SearchPage
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/session/presentation/search_page.dart`
+- Create: `tongxi/lib/features/session/presentation/search_page.dart`
 
 - [ ] **Step 1: 实现**
 
@@ -1048,8 +1048,8 @@ git commit -m "feat(session): add category browse page"
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/features/session/application/session_providers.dart';
-import 'package:mighty_rabbit/features/session/presentation/widgets/session_card.dart';
+import 'package:tong_xi/features/session/application/session_providers.dart';
+import 'package:tong_xi/features/session/presentation/widgets/session_card.dart';
 
 class SearchPage extends ConsumerStatefulWidget {
   const SearchPage({super.key});
@@ -1123,12 +1123,12 @@ class _Results extends ConsumerWidget {
 - [ ] **Step 2: 验证 + Commit**
 
 ```bash
-cd mighty_rabbit && flutter analyze lib/features/session/presentation/search_page.dart
+cd tongxi && flutter analyze lib/features/session/presentation/search_page.dart
 ```
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/session/presentation/search_page.dart
+git add tongxi/lib/features/session/presentation/search_page.dart
 git commit -m "feat(session): add search page with debounce"
 ```
 
@@ -1137,12 +1137,12 @@ git commit -m "feat(session): add search page with debounce"
 ### Task 11: SessionDetailPage
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/session/presentation/session_detail_page.dart`
-- Modify: `mighty_rabbit/pubspec.yaml`（加 `url_launcher`）
+- Create: `tongxi/lib/features/session/presentation/session_detail_page.dart`
+- Modify: `tongxi/pubspec.yaml`（加 `url_launcher`）
 
 - [ ] **Step 1: 加依赖**
 
-在 `mighty_rabbit/pubspec.yaml` 的 `dependencies` 加：
+在 `tongxi/pubspec.yaml` 的 `dependencies` 加：
 
 ```yaml
   url_launcher: ^6.3.0
@@ -1151,7 +1151,7 @@ git commit -m "feat(session): add search page with debounce"
 运行：
 
 ```bash
-cd mighty_rabbit && flutter pub get
+cd tongxi && flutter pub get
 ```
 
 - [ ] **Step 2: 实现 session_detail_page.dart**
@@ -1160,11 +1160,11 @@ cd mighty_rabbit && flutter pub get
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mighty_rabbit/features/auth/application/auth_state_provider.dart';
-import 'package:mighty_rabbit/features/profile/data/profile_repository.dart';
-import 'package:mighty_rabbit/features/session/application/session_providers.dart';
-import 'package:mighty_rabbit/features/session/data/session_model.dart';
-import 'package:mighty_rabbit/features/session/data/session_repository.dart';
+import 'package:tong_xi/features/auth/application/auth_state_provider.dart';
+import 'package:tong_xi/features/profile/data/profile_repository.dart';
+import 'package:tong_xi/features/session/application/session_providers.dart';
+import 'package:tong_xi/features/session/data/session_model.dart';
+import 'package:tong_xi/features/session/data/session_repository.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class SessionDetailPage extends ConsumerWidget {
@@ -1307,14 +1307,14 @@ class SessionDetailPage extends ConsumerWidget {
 - [ ] **Step 3: 验证 + Commit**
 
 ```bash
-cd mighty_rabbit && flutter analyze lib/features/session/presentation/session_detail_page.dart
+cd tongxi && flutter analyze lib/features/session/presentation/session_detail_page.dart
 ```
 
 Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/pubspec.yaml mighty_rabbit/lib/features/session/presentation/session_detail_page.dart
+git add tongxi/pubspec.yaml tongxi/lib/features/session/presentation/session_detail_page.dart
 git commit -m "feat(session): add session detail page with enter/cancel"
 ```
 
@@ -1323,16 +1323,16 @@ git commit -m "feat(session): add session detail page with enter/cancel"
 ### Task 12: PublishSessionController
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/session/application/publish_session_controller.dart`
+- Create: `tongxi/lib/features/session/application/publish_session_controller.dart`
 
 - [ ] **Step 1: 实现**
 
 ```dart
 import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/features/session/application/session_providers.dart';
-import 'package:mighty_rabbit/features/session/data/session_model.dart';
-import 'package:mighty_rabbit/features/session/data/session_repository.dart';
+import 'package:tong_xi/features/session/application/session_providers.dart';
+import 'package:tong_xi/features/session/data/session_model.dart';
+import 'package:tong_xi/features/session/data/session_repository.dart';
 
 class PublishSessionController extends AsyncNotifier<void> {
   @override
@@ -1432,12 +1432,12 @@ final publishSessionControllerProvider =
 - [ ] **Step 2: 验证 + Commit**
 
 ```bash
-cd mighty_rabbit && flutter analyze lib/features/session/application/publish_session_controller.dart
+cd tongxi && flutter analyze lib/features/session/application/publish_session_controller.dart
 ```
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/session/application/publish_session_controller.dart
+git add tongxi/lib/features/session/application/publish_session_controller.dart
 git commit -m "feat(session): add publish session controller"
 ```
 
@@ -1446,7 +1446,7 @@ git commit -m "feat(session): add publish session controller"
 ### Task 13: PublishSessionPage（创建 + 编辑）
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/session/presentation/publish_session_page.dart`
+- Create: `tongxi/lib/features/session/presentation/publish_session_page.dart`
 
 - [ ] **Step 1: 实现**
 
@@ -1456,11 +1456,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:mighty_rabbit/features/auth/application/auth_state_provider.dart';
-import 'package:mighty_rabbit/features/session/application/publish_session_controller.dart';
-import 'package:mighty_rabbit/features/session/application/session_providers.dart';
-import 'package:mighty_rabbit/features/session/data/categories.dart';
-import 'package:mighty_rabbit/features/session/presentation/widgets/category_picker.dart';
+import 'package:tong_xi/features/auth/application/auth_state_provider.dart';
+import 'package:tong_xi/features/session/application/publish_session_controller.dart';
+import 'package:tong_xi/features/session/application/session_providers.dart';
+import 'package:tong_xi/features/session/data/categories.dart';
+import 'package:tong_xi/features/session/presentation/widgets/category_picker.dart';
 
 class PublishSessionPage extends ConsumerStatefulWidget {
   const PublishSessionPage({this.editSessionId, super.key});
@@ -1733,14 +1733,14 @@ class _PublishSessionPageState extends ConsumerState<PublishSessionPage> {
 - [ ] **Step 2: 验证 + Commit**
 
 ```bash
-cd mighty_rabbit && flutter analyze lib/features/session/presentation/publish_session_page.dart
+cd tongxi && flutter analyze lib/features/session/presentation/publish_session_page.dart
 ```
 
 Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/session/presentation/publish_session_page.dart
+git add tongxi/lib/features/session/presentation/publish_session_page.dart
 git commit -m "feat(session): add publish/edit session page"
 ```
 
@@ -1749,28 +1749,28 @@ git commit -m "feat(session): add publish/edit session page"
 ### Task 14: Router 接入 + redirect 扩展
 
 **Files:**
-- Modify: `mighty_rabbit/lib/router/app_router.dart`
+- Modify: `tongxi/lib/router/app_router.dart`
 
 - [ ] **Step 1: 更新 router**
 
-覆盖 `mighty_rabbit/lib/router/app_router.dart`：
+覆盖 `tongxi/lib/router/app_router.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mighty_rabbit/features/auth/application/auth_state_provider.dart';
-import 'package:mighty_rabbit/features/auth/presentation/login_page.dart';
-import 'package:mighty_rabbit/features/auth/presentation/otp_verify_page.dart';
-import 'package:mighty_rabbit/features/profile/presentation/my_profile_page.dart';
-import 'package:mighty_rabbit/features/profile/presentation/profile_edit_page.dart';
-import 'package:mighty_rabbit/features/session/presentation/category_browse_page.dart';
-import 'package:mighty_rabbit/features/session/presentation/discover_page.dart';
-import 'package:mighty_rabbit/features/session/presentation/publish_session_page.dart';
-import 'package:mighty_rabbit/features/session/presentation/search_page.dart';
-import 'package:mighty_rabbit/features/session/presentation/session_detail_page.dart';
-import 'package:mighty_rabbit/features/shell/placeholder_screen.dart';
-import 'package:mighty_rabbit/features/shell/shell_scaffold.dart';
+import 'package:tong_xi/features/auth/application/auth_state_provider.dart';
+import 'package:tong_xi/features/auth/presentation/login_page.dart';
+import 'package:tong_xi/features/auth/presentation/otp_verify_page.dart';
+import 'package:tong_xi/features/profile/presentation/my_profile_page.dart';
+import 'package:tong_xi/features/profile/presentation/profile_edit_page.dart';
+import 'package:tong_xi/features/session/presentation/category_browse_page.dart';
+import 'package:tong_xi/features/session/presentation/discover_page.dart';
+import 'package:tong_xi/features/session/presentation/publish_session_page.dart';
+import 'package:tong_xi/features/session/presentation/search_page.dart';
+import 'package:tong_xi/features/session/presentation/session_detail_page.dart';
+import 'package:tong_xi/features/shell/placeholder_screen.dart';
+import 'package:tong_xi/features/shell/shell_scaffold.dart';
 
 class AppRoutes {
   const AppRoutes._();
@@ -1900,14 +1900,14 @@ class _AuthNotifier extends ChangeNotifier {
 - [ ] **Step 2: 验证 + Commit**
 
 ```bash
-cd mighty_rabbit && flutter analyze
+cd tongxi && flutter analyze
 ```
 
 Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/router/app_router.dart
+git add tongxi/lib/router/app_router.dart
 git commit -m "feat(router): wire session routes and auth guard on publish"
 ```
 
@@ -1916,7 +1916,7 @@ git commit -m "feat(router): wire session routes and auth guard on publish"
 ### Task 15: SessionCard widget test
 
 **Files:**
-- Create: `mighty_rabbit/test/features/session/presentation/widgets/session_card_test.dart`
+- Create: `tongxi/test/features/session/presentation/widgets/session_card_test.dart`
 
 - [ ] **Step 1: 写测试**
 
@@ -1924,8 +1924,8 @@ git commit -m "feat(router): wire session routes and auth guard on publish"
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mighty_rabbit/features/session/data/session_model.dart';
-import 'package:mighty_rabbit/features/session/presentation/widgets/session_card.dart';
+import 'package:tong_xi/features/session/data/session_model.dart';
+import 'package:tong_xi/features/session/presentation/widgets/session_card.dart';
 
 void main() {
   testWidgets('SessionCard shows book title and topic', (tester) async {
@@ -1964,7 +1964,7 @@ void main() {
 - [ ] **Step 2: 跑测试**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter test test/features/session/presentation/widgets/session_card_test.dart \
   --dart-define=SUPABASE_URL=http://127.0.0.1:54321 \
   --dart-define=SUPABASE_ANON_KEY=eyJ.dummy.dummy
@@ -1976,7 +1976,7 @@ Expected: `All tests passed!`（profileByIdProvider 会出错但被 valueOrNull 
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/test/features/session/presentation/widgets/session_card_test.dart
+git add tongxi/test/features/session/presentation/widgets/session_card_test.dart
 git commit -m "test(session): add session card widget test"
 ```
 
@@ -1985,7 +1985,7 @@ git commit -m "test(session): add session card widget test"
 ### Task 16: Integration test — 发场次到被发现
 
 **Files:**
-- Create: `mighty_rabbit/integration_test/session_publish_discover_test.dart`
+- Create: `tongxi/integration_test/session_publish_discover_test.dart`
 
 - [ ] **Step 1: 写测试**
 
@@ -1994,8 +1994,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:mighty_rabbit/app.dart';
-import 'package:mighty_rabbit/core/supabase_client.dart';
+import 'package:tong_xi/app.dart';
+import 'package:tong_xi/core/supabase_client.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -2015,7 +2015,7 @@ void main() {
       type: OtpType.sms,
     );
 
-    await tester.pumpWidget(const ProviderScope(child: MightyRabbitApp()));
+    await tester.pumpWidget(const ProviderScope(child: TongXiApp()));
     await tester.pumpAndSettle();
 
     // 切到"发布"tab
@@ -2043,7 +2043,7 @@ void main() {
 - [ ] **Step 2: 跑测试**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter test integration_test/session_publish_discover_test.dart \
   --dart-define=SUPABASE_URL=http://127.0.0.1:54321 \
   --dart-define=SUPABASE_ANON_KEY=<anon key>
@@ -2053,7 +2053,7 @@ flutter test integration_test/session_publish_discover_test.dart \
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/integration_test/session_publish_discover_test.dart
+git add tongxi/integration_test/session_publish_discover_test.dart
 git commit -m "test: add session publish integration smoke"
 ```
 

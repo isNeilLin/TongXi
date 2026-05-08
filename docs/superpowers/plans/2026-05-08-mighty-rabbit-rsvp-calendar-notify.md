@@ -1,4 +1,4 @@
-# Mighty Rabbit — 计划 5：预约 + 日历 + 推送 Implementation Plan
+# 同席 (TongXi) — 计划 5：预约 + 日历 + 推送 Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -32,7 +32,7 @@
 ## File Structure
 
 ```
-mighty_rabbit/lib/
+tongxi/lib/
 ├── core/
 │   ├── calendar.dart                           # 新增：add_2_calendar 封装
 │   └── notifications.dart                      # 新增：NotificationService 单例
@@ -79,11 +79,11 @@ docs/push-setup.md                              # 新增：Firebase 手动配置
 ### Task 1: 新增依赖
 
 **Files:**
-- Modify: `mighty_rabbit/pubspec.yaml`
+- Modify: `tongxi/pubspec.yaml`
 
 - [ ] **Step 1: 增加依赖**
 
-在 `mighty_rabbit/pubspec.yaml` 的 `dependencies` 段新增：
+在 `tongxi/pubspec.yaml` 的 `dependencies` 段新增：
 
 ```yaml
 dependencies:
@@ -97,7 +97,7 @@ dependencies:
 - [ ] **Step 2: 拉取并验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter pub get
 flutter analyze
 ```
@@ -108,7 +108,7 @@ Expected: `No issues found!`（依赖装好后 analyze 仍绿，因为还没 imp
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/pubspec.yaml mighty_rabbit/pubspec.lock
+git add tongxi/pubspec.yaml tongxi/pubspec.lock
 git commit -m "chore: add firebase/calendar/url_launcher deps for plan 5"
 ```
 
@@ -266,17 +266,17 @@ git commit -m "feat(db): add device_tokens, rsvps.reminded_at, pg_net/pg_cron fo
 ### Task 3: RsvpRepository + Providers
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/rsvp/data/rsvp_repository.dart`
-- Create: `mighty_rabbit/lib/features/rsvp/application/rsvp_providers.dart`
-- Create: `mighty_rabbit/test/features/rsvp/data/rsvp_repository_test.dart`
+- Create: `tongxi/lib/features/rsvp/data/rsvp_repository.dart`
+- Create: `tongxi/lib/features/rsvp/application/rsvp_providers.dart`
+- Create: `tongxi/test/features/rsvp/data/rsvp_repository_test.dart`
 
 - [ ] **Step 1: 写测试（纯逻辑部分）**
 
-创建 `mighty_rabbit/test/features/rsvp/data/rsvp_repository_test.dart`：
+创建 `tongxi/test/features/rsvp/data/rsvp_repository_test.dart`：
 
 ```dart
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mighty_rabbit/features/rsvp/data/rsvp_repository.dart';
+import 'package:tong_xi/features/rsvp/data/rsvp_repository.dart';
 
 void main() {
   group('RsvpRepository 接口契约', () {
@@ -297,7 +297,7 @@ void main() {
 - [ ] **Step 2: 跑测试确认失败**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter test test/features/rsvp/data/rsvp_repository_test.dart
 ```
 
@@ -305,11 +305,11 @@ Expected: 编译错误，`RsvpRepository` 未定义。
 
 - [ ] **Step 3: 实现 RsvpRepository**
 
-创建 `mighty_rabbit/lib/features/rsvp/data/rsvp_repository.dart`：
+创建 `tongxi/lib/features/rsvp/data/rsvp_repository.dart`：
 
 ```dart
-import 'package:mighty_rabbit/core/supabase_client.dart';
-import 'package:mighty_rabbit/features/session/data/session_model.dart';
+import 'package:tong_xi/core/supabase_client.dart';
+import 'package:tong_xi/features/session/data/session_model.dart';
 
 /// RSVP（预约）与 Attendance（入场记录）的唯一数据入口。
 class RsvpRepository {
@@ -385,12 +385,12 @@ class RsvpRepository {
 
 - [ ] **Step 4: 实现 Providers**
 
-创建 `mighty_rabbit/lib/features/rsvp/application/rsvp_providers.dart`：
+创建 `tongxi/lib/features/rsvp/application/rsvp_providers.dart`：
 
 ```dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/features/rsvp/data/rsvp_repository.dart';
-import 'package:mighty_rabbit/features/session/data/session_model.dart';
+import 'package:tong_xi/features/rsvp/data/rsvp_repository.dart';
+import 'package:tong_xi/features/session/data/session_model.dart';
 
 final rsvpRepositoryProvider = Provider<RsvpRepository>((ref) {
   return const RsvpRepository();
@@ -412,7 +412,7 @@ final myUpcomingReservedProvider =
 - [ ] **Step 5: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter test test/features/rsvp/data/rsvp_repository_test.dart
 flutter analyze lib/features/rsvp
 ```
@@ -423,7 +423,7 @@ Expected: `All tests passed!` + `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/rsvp mighty_rabbit/test/features/rsvp
+git add tongxi/lib/features/rsvp tongxi/test/features/rsvp
 git commit -m "feat(rsvp): add repository and providers"
 ```
 
@@ -432,16 +432,16 @@ git commit -m "feat(rsvp): add repository and providers"
 ### Task 4: 日历封装 util
 
 **Files:**
-- Create: `mighty_rabbit/lib/core/calendar.dart`
-- Modify: `mighty_rabbit/ios/Runner/Info.plist`
+- Create: `tongxi/lib/core/calendar.dart`
+- Modify: `tongxi/ios/Runner/Info.plist`
 
 - [ ] **Step 1: 实现 calendar.dart**
 
-创建 `mighty_rabbit/lib/core/calendar.dart`：
+创建 `tongxi/lib/core/calendar.dart`：
 
 ```dart
 import 'package:add_2_calendar/add_2_calendar.dart';
-import 'package:mighty_rabbit/features/session/data/session_model.dart';
+import 'package:tong_xi/features/session/data/session_model.dart';
 
 /// 将场次加入系统日历。
 /// 返回 true 表示系统日历 App 成功拉起（不代表用户确认保存）。
@@ -465,7 +465,7 @@ Future<bool> addSessionToCalendar(Session s) async {
 
 - [ ] **Step 2: iOS 日历权限文案**
 
-编辑 `mighty_rabbit/ios/Runner/Info.plist`，在 `</dict>` 前插入：
+编辑 `tongxi/ios/Runner/Info.plist`，在 `</dict>` 前插入：
 
 ```xml
 <key>NSCalendarsUsageDescription</key>
@@ -477,7 +477,7 @@ Future<bool> addSessionToCalendar(Session s) async {
 - [ ] **Step 3: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/core/calendar.dart
 ```
 
@@ -487,7 +487,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/core/calendar.dart mighty_rabbit/ios/Runner/Info.plist
+git add tongxi/lib/core/calendar.dart tongxi/ios/Runner/Info.plist
 git commit -m "feat(core): add calendar util and ios calendar permission strings"
 ```
 
@@ -496,15 +496,15 @@ git commit -m "feat(core): add calendar util and ios calendar permission strings
 ### Task 5: RsvpController
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/rsvp/application/rsvp_controller.dart`
+- Create: `tongxi/lib/features/rsvp/application/rsvp_controller.dart`
 
 - [ ] **Step 1: 实现**
 
-创建 `mighty_rabbit/lib/features/rsvp/application/rsvp_controller.dart`：
+创建 `tongxi/lib/features/rsvp/application/rsvp_controller.dart`：
 
 ```dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/features/rsvp/application/rsvp_providers.dart';
+import 'package:tong_xi/features/rsvp/application/rsvp_providers.dart';
 
 /// 控制预约/取消预约动作的状态机。
 /// UI 层监听 state.isLoading / state.hasError 即可。
@@ -550,7 +550,7 @@ final rsvpControllerProvider =
 - [ ] **Step 2: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/rsvp/application/rsvp_controller.dart
 ```
 
@@ -560,7 +560,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/rsvp/application/rsvp_controller.dart
+git add tongxi/lib/features/rsvp/application/rsvp_controller.dart
 git commit -m "feat(rsvp): add rsvp controller"
 ```
 
@@ -569,19 +569,19 @@ git commit -m "feat(rsvp): add rsvp controller"
 ### Task 6: RsvpButton widget
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/rsvp/presentation/widgets/rsvp_button.dart`
-- Create: `mighty_rabbit/test/features/rsvp/presentation/rsvp_button_test.dart`
+- Create: `tongxi/lib/features/rsvp/presentation/widgets/rsvp_button.dart`
+- Create: `tongxi/test/features/rsvp/presentation/rsvp_button_test.dart`
 
 - [ ] **Step 1: 写 widget 测试**
 
-创建 `mighty_rabbit/test/features/rsvp/presentation/rsvp_button_test.dart`：
+创建 `tongxi/test/features/rsvp/presentation/rsvp_button_test.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mighty_rabbit/features/rsvp/application/rsvp_providers.dart';
-import 'package:mighty_rabbit/features/rsvp/presentation/widgets/rsvp_button.dart';
+import 'package:tong_xi/features/rsvp/application/rsvp_providers.dart';
+import 'package:tong_xi/features/rsvp/presentation/widgets/rsvp_button.dart';
 
 void main() {
   testWidgets('未预约时按钮显示"预约"', (tester) async {
@@ -619,7 +619,7 @@ void main() {
 - [ ] **Step 2: 跑测试确认失败**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter test test/features/rsvp/presentation/rsvp_button_test.dart
 ```
 
@@ -627,17 +627,17 @@ Expected: 编译错误，`RsvpButton` 未定义。
 
 - [ ] **Step 3: 实现 RsvpButton**
 
-创建 `mighty_rabbit/lib/features/rsvp/presentation/widgets/rsvp_button.dart`：
+创建 `tongxi/lib/features/rsvp/presentation/widgets/rsvp_button.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mighty_rabbit/core/calendar.dart';
-import 'package:mighty_rabbit/features/auth/application/auth_state_provider.dart';
-import 'package:mighty_rabbit/features/rsvp/application/rsvp_controller.dart';
-import 'package:mighty_rabbit/features/rsvp/application/rsvp_providers.dart';
-import 'package:mighty_rabbit/features/session/application/session_providers.dart';
+import 'package:tong_xi/core/calendar.dart';
+import 'package:tong_xi/features/auth/application/auth_state_provider.dart';
+import 'package:tong_xi/features/rsvp/application/rsvp_controller.dart';
+import 'package:tong_xi/features/rsvp/application/rsvp_providers.dart';
+import 'package:tong_xi/features/session/application/session_providers.dart';
 
 class RsvpButton extends ConsumerWidget {
   const RsvpButton({required this.sessionId, super.key});
@@ -725,7 +725,7 @@ Expected: `All tests passed!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/rsvp/presentation mighty_rabbit/test/features/rsvp/presentation
+git add tongxi/lib/features/rsvp/presentation tongxi/test/features/rsvp/presentation
 git commit -m "feat(rsvp): add rsvp button widget"
 ```
 
@@ -734,18 +734,18 @@ git commit -m "feat(rsvp): add rsvp button widget"
 ### Task 7: SessionDetailPage 接入 RsvpButton + 入场逻辑
 
 **Files:**
-- Modify: `mighty_rabbit/lib/features/session/presentation/session_detail_page.dart`
+- Modify: `tongxi/lib/features/session/presentation/session_detail_page.dart`
 
 - [ ] **Step 1: 重写 SessionDetailPage 的预约/入场区域**
 
-将 `mighty_rabbit/lib/features/session/presentation/session_detail_page.dart` 中已有的"预约按钮"与"入场按钮"占位区域替换为：
+将 `tongxi/lib/features/session/presentation/session_detail_page.dart` 中已有的"预约按钮"与"入场按钮"占位区域替换为：
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/features/rsvp/application/rsvp_providers.dart';
-import 'package:mighty_rabbit/features/rsvp/presentation/widgets/rsvp_button.dart';
-import 'package:mighty_rabbit/features/session/data/session_model.dart';
+import 'package:tong_xi/features/rsvp/application/rsvp_providers.dart';
+import 'package:tong_xi/features/rsvp/presentation/widgets/rsvp_button.dart';
+import 'package:tong_xi/features/session/data/session_model.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// 场次底部的预约 + 入场 CTA 组。
@@ -809,7 +809,7 @@ class SessionCtaBar extends ConsumerWidget {
 - [ ] **Step 2: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/features/session/presentation/session_detail_page.dart
 ```
 
@@ -819,7 +819,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/session/presentation/session_detail_page.dart
+git add tongxi/lib/features/session/presentation/session_detail_page.dart
 git commit -m "feat(session): wire rsvp button and attendance record on detail page"
 ```
 
@@ -837,7 +837,7 @@ git commit -m "feat(session): wire rsvp button and attendance record on detail p
 创建 `docs/push-setup.md`：
 
 ````markdown
-# Mighty Rabbit — FCM + APNs 手动配置
+# 同席 (TongXi) — FCM + APNs 手动配置
 
 本文档列出推送所需的 **一次性** Firebase 工程配置。完成后 `lib/core/notifications.dart` 才能正常 init。
 
@@ -849,15 +849,15 @@ git commit -m "feat(session): wire rsvp button and attendance record on detail p
 ## 2. 添加 Android App
 
 1. Firebase Console → 项目设置 → 应用 → 添加 Android
-2. 包名：`com.mightyrabbit.mighty_rabbit`
-3. 下载 `google-services.json`，放到 `mighty_rabbit/android/app/google-services.json`
-4. 编辑 `mighty_rabbit/android/build.gradle`（项目级）`dependencies`：
+2. 包名：`com.tongxi.app`
+3. 下载 `google-services.json`，放到 `tongxi/android/app/google-services.json`
+4. 编辑 `tongxi/android/build.gradle`（项目级）`dependencies`：
 
    ```gradle
    classpath 'com.google.gms:google-services:4.4.2'
    ```
 
-5. 编辑 `mighty_rabbit/android/app/build.gradle` 底部追加：
+5. 编辑 `tongxi/android/app/build.gradle` 底部追加：
 
    ```gradle
    apply plugin: 'com.google.gms.google-services'
@@ -868,8 +868,8 @@ git commit -m "feat(session): wire rsvp button and attendance record on detail p
 ## 3. 添加 iOS App
 
 1. Firebase Console → 添加 iOS
-2. Bundle ID：`com.mightyrabbit.mightyRabbit`
-3. 下载 `GoogleService-Info.plist`，放到 `mighty_rabbit/ios/Runner/GoogleService-Info.plist`
+2. Bundle ID：`com.tongxi.mightyRabbit`
+3. 下载 `GoogleService-Info.plist`，放到 `tongxi/ios/Runner/GoogleService-Info.plist`
 4. 在 Xcode 把此 plist 拖到 Runner target（勾选 "Copy items if needed"）
 5. 在 `Info.plist` 确保已有：
 
@@ -897,7 +897,7 @@ git commit -m "feat(session): wire rsvp button and attendance record on detail p
 
 ```bash
 dart pub global activate flutterfire_cli
-cd mighty_rabbit
+cd tongxi
 flutterfire configure --project=mighty-rabbit
 ```
 
@@ -938,12 +938,12 @@ git commit -m "docs: add firebase/fcm/apns manual setup guide"
 ### Task 9: NotificationService
 
 **Files:**
-- Create: `mighty_rabbit/lib/core/notifications.dart`
-- Modify: `mighty_rabbit/lib/main.dart`
+- Create: `tongxi/lib/core/notifications.dart`
+- Modify: `tongxi/lib/main.dart`
 
 - [ ] **Step 1: 实现 NotificationService**
 
-创建 `mighty_rabbit/lib/core/notifications.dart`：
+创建 `tongxi/lib/core/notifications.dart`：
 
 ```dart
 import 'dart:io';
@@ -951,7 +951,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mighty_rabbit/core/supabase_client.dart';
+import 'package:tong_xi/core/supabase_client.dart';
 
 /// 后台消息 handler 必须是顶层函数
 @pragma('vm:entry-point')
@@ -1056,7 +1056,7 @@ class NotificationService {
 
 - [ ] **Step 2: main.dart 初始化 Firebase（无需调用 initialize，等登录后再调）**
 
-在 `mighty_rabbit/lib/main.dart` 的 `main()` 里，`initSupabase` 之后加：
+在 `tongxi/lib/main.dart` 的 `main()` 里，`initSupabase` 之后加：
 
 ```dart
 await Firebase.initializeApp();
@@ -1069,7 +1069,7 @@ await Firebase.initializeApp();
 - [ ] **Step 3: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/core/notifications.dart lib/main.dart
 ```
 
@@ -1079,7 +1079,7 @@ Expected: `No issues found!`（若未完成 Task 8 的 `firebase_options.dart`�
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/core/notifications.dart mighty_rabbit/lib/main.dart
+git add tongxi/lib/core/notifications.dart tongxi/lib/main.dart
 git commit -m "feat(core): add notification service and firebase init"
 ```
 
@@ -1088,9 +1088,9 @@ git commit -m "feat(core): add notification service and firebase init"
 ### Task 10: 登录/登出 hook 接入 NotificationService
 
 **Files:**
-- Modify: `mighty_rabbit/lib/features/auth/application/auth_controller.dart`
-- Modify: `mighty_rabbit/lib/features/auth/presentation/otp_verify_page.dart`
-- Modify: `mighty_rabbit/lib/features/profile/presentation/my_profile_page.dart`
+- Modify: `tongxi/lib/features/auth/application/auth_controller.dart`
+- Modify: `tongxi/lib/features/auth/presentation/otp_verify_page.dart`
+- Modify: `tongxi/lib/features/profile/presentation/my_profile_page.dart`
 
 - [ ] **Step 1: 在 AuthController.signOut 里先 unregister**
 
@@ -1107,7 +1107,7 @@ Future<void> signOut() async {
 }
 ```
 
-顶部 `import 'package:mighty_rabbit/core/notifications.dart';`。
+顶部 `import 'package:tong_xi/core/notifications.dart';`。
 
 - [ ] **Step 2: OTP 验证成功后调 initialize**
 
@@ -1118,11 +1118,11 @@ final router = GoRouter.of(context);
 await NotificationService.instance.initialize(router: router);
 ```
 
-顶部加 `import 'package:mighty_rabbit/core/notifications.dart';`。
+顶部加 `import 'package:tong_xi/core/notifications.dart';`。
 
 - [ ] **Step 3: 冷启动已登录用户也要 initialize**
 
-在 `MightyRabbitApp` 中（`lib/app.dart`）或 `my_profile_page.dart` 的 `build` 首次看到已登录时触发一次。最简单做法：在 `lib/app.dart` 里加一个 `_AuthListener` consumer：
+在 `TongXiApp` 中（`lib/app.dart`）或 `my_profile_page.dart` 的 `build` 首次看到已登录时触发一次。最简单做法：在 `lib/app.dart` 里加一个 `_AuthListener` consumer：
 
 ```dart
 class _AuthListener extends ConsumerWidget {
@@ -1147,7 +1147,7 @@ class _AuthListener extends ConsumerWidget {
 - [ ] **Step 4: 验证**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze
 ```
 
@@ -1157,7 +1157,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/auth mighty_rabbit/lib/app.dart
+git add tongxi/lib/features/auth tongxi/lib/app.dart
 git commit -m "feat(auth): hook notification service to sign-in/out lifecycle"
 ```
 
@@ -1525,19 +1525,19 @@ Expected: `remind_rsvp_15min | * * * * * | t`
 ### Task 14: Integration test——预约 + 入场闭环
 
 **Files:**
-- Create: `mighty_rabbit/integration_test/rsvp_flow_test.dart`
+- Create: `tongxi/integration_test/rsvp_flow_test.dart`
 
 - [ ] **Step 1: 写测试**
 
-创建 `mighty_rabbit/integration_test/rsvp_flow_test.dart`：
+创建 `tongxi/integration_test/rsvp_flow_test.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:mighty_rabbit/app.dart';
-import 'package:mighty_rabbit/core/supabase_client.dart';
+import 'package:tong_xi/app.dart';
+import 'package:tong_xi/core/supabase_client.dart';
 
 /// 前提（手工准备）：
 /// - 本地 supabase start；config.toml 中开启 test OTP: +8613900000001 = "111111"
@@ -1560,11 +1560,11 @@ void main() {
       type: OtpType.sms,
     );
 
-    await tester.pumpWidget(const ProviderScope(child: MightyRabbitApp()));
+    await tester.pumpWidget(const ProviderScope(child: TongXiApp()));
     await tester.pumpAndSettle();
 
     // 导航到场次详情
-    await tester.pumpWidget(const ProviderScope(child: MightyRabbitApp()));
+    await tester.pumpWidget(const ProviderScope(child: TongXiApp()));
     await tester.pumpAndSettle();
 
     // 略去 UI 点击，直接用 repository 接口验证数据链路
@@ -1602,7 +1602,7 @@ void main() {
 - [ ] **Step 2: 跑测试**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter test integration_test/rsvp_flow_test.dart \
   --dart-define=SUPABASE_URL=http://127.0.0.1:54321 \
   --dart-define=SUPABASE_ANON_KEY=<local anon key>
@@ -1614,7 +1614,7 @@ Expected: `All tests passed!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/integration_test/rsvp_flow_test.dart
+git add tongxi/integration_test/rsvp_flow_test.dart
 git commit -m "test: add rsvp + attendance db-level integration test"
 ```
 

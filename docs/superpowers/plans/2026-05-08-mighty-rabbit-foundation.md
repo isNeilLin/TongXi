@@ -1,4 +1,4 @@
-# Mighty Rabbit — 计划 1：基础设施 Implementation Plan
+# 同席 (TongXi) — 计划 1：基础设施 Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -31,7 +31,7 @@
 
 ```
 demo-01/                                  # git 仓库根
-├── mighty_rabbit/                        # Flutter app 根
+├── tongxi/                        # Flutter app 根
 │   ├── pubspec.yaml
 │   ├── analysis_options.yaml
 │   ├── lib/
@@ -72,7 +72,7 @@ demo-01/                                  # git 仓库根
 ```
 
 **文件责任：**
-- `lib/main.dart`：最小，只做 `runApp(ProviderScope(child: MightyRabbitApp()))`
+- `lib/main.dart`：最小，只做 `runApp(ProviderScope(child: TongXiApp()))`
 - `lib/app.dart`：MaterialApp.router 装配，主题、locale、router 来自各自文件
 - `lib/config/env.dart`：纯静态类，读 `String.fromEnvironment`，禁止散落在业务代码里读 env
 - `lib/core/supabase_client.dart`：提供 `initSupabase()` 和 `supabase` getter；禁止直接 `Supabase.instance.client` 散落
@@ -155,7 +155,7 @@ supabase/.temp/
 创建 `README.md`：
 
 ```markdown
-# Mighty Rabbit
+# 同席 (TongXi)
 
 读书活动发现 + 预告 + 沉淀 移动端 App。
 
@@ -180,24 +180,24 @@ git commit -m "chore: initialize repo with gitignore and readme"
 ### Task 2: 创建 Flutter 项目
 
 **Files:**
-- Create: `mighty_rabbit/` (由 `flutter create` 生成)
+- Create: `tongxi/` (由 `flutter create` 生成)
 
 - [ ] **Step 1: 生成 Flutter 项目**
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
 flutter create \
-  --org com.mightyrabbit \
-  --project-name mighty_rabbit \
+  --org com.tongxi \
+  --project-name tong_xi \
   --platforms=ios,android \
-  --description "Mighty Rabbit: 读书活动发现+预告+沉淀" \
-  mighty_rabbit
+  --description "同席 (TongXi): 读书活动发现+预告+沉淀" \
+ tongxi
 ```
 
 - [ ] **Step 2: 验证默认项目可运行**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter pub get
 flutter analyze
 ```
@@ -206,7 +206,7 @@ Expected: `No issues found!`
 
 - [ ] **Step 3: 删除默认 counter 代码**
 
-将 `mighty_rabbit/lib/main.dart` 覆盖为最小版：
+将 `tongxi/lib/main.dart` 覆盖为最小版：
 
 ```dart
 import 'package:flutter/material.dart';
@@ -216,13 +216,13 @@ void main() {
 }
 ```
 
-删除 `mighty_rabbit/test/widget_test.dart`（会在后续任务中重建）。
+删除 `tongxi/test/widget_test.dart`（会在后续任务中重建）。
 
 - [ ] **Step 4: Commit**
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit
+git add tongxi
 git commit -m "feat: scaffold flutter project"
 ```
 
@@ -231,8 +231,8 @@ git commit -m "feat: scaffold flutter project"
 ### Task 3: 添加核心依赖
 
 **Files:**
-- Modify: `mighty_rabbit/pubspec.yaml`
-- Modify: `mighty_rabbit/analysis_options.yaml`
+- Modify: `tongxi/pubspec.yaml`
+- Modify: `tongxi/analysis_options.yaml`
 
 - [ ] **Step 1: 修改 `pubspec.yaml`**
 
@@ -278,7 +278,7 @@ linter:
 - [ ] **Step 3: 拉取依赖**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter pub get
 ```
 
@@ -296,7 +296,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/pubspec.yaml mighty_rabbit/analysis_options.yaml
+git add tongxi/pubspec.yaml tongxi/analysis_options.yaml
 git commit -m "chore: add supabase/riverpod/go_router dependencies"
 ```
 
@@ -353,7 +353,7 @@ git commit -m "chore: initialize supabase local dev"
 
 ```sql
 -- ============================================================
--- Mighty Rabbit — Core Schema (MVP tables)
+-- 同席 (TongXi) — Core Schema (MVP tables)
 -- ============================================================
 
 -- users: 扩展 auth.users 的业务资料
@@ -733,17 +733,17 @@ git commit -m "feat(db): add base rls policies"
 ### Task 8: 环境配置类
 
 **Files:**
-- Create: `mighty_rabbit/lib/config/env.dart`
-- Create: `mighty_rabbit/test/config/env_test.dart`
+- Create: `tongxi/lib/config/env.dart`
+- Create: `tongxi/test/config/env_test.dart`
 - Create: `.env.example`
 
 - [ ] **Step 1: 先写测试**
 
-创建 `mighty_rabbit/test/config/env_test.dart`：
+创建 `tongxi/test/config/env_test.dart`：
 
 ```dart
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mighty_rabbit/config/env.dart';
+import 'package:tong_xi/config/env.dart';
 
 void main() {
   group('Env', () {
@@ -765,7 +765,7 @@ void main() {
 - [ ] **Step 2: 跑测试确认失败**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter test test/config/env_test.dart
 ```
 
@@ -773,7 +773,7 @@ Expected: 编译失败，报 `Env` 未定义。
 
 - [ ] **Step 3: 实现 Env**
 
-创建 `mighty_rabbit/lib/config/env.dart`：
+创建 `tongxi/lib/config/env.dart`：
 
 ```dart
 class Env {
@@ -812,7 +812,7 @@ SUPABASE_ANON_KEY=
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/config/env.dart mighty_rabbit/test/config/env_test.dart .env.example
+git add tongxi/lib/config/env.dart tongxi/test/config/env_test.dart .env.example
 git commit -m "feat(config): add env class backed by dart-define"
 ```
 
@@ -821,16 +821,16 @@ git commit -m "feat(config): add env class backed by dart-define"
 ### Task 9: Supabase 客户端单例
 
 **Files:**
-- Create: `mighty_rabbit/lib/core/supabase_client.dart`
-- Create: `mighty_rabbit/test/core/supabase_client_test.dart`
+- Create: `tongxi/lib/core/supabase_client.dart`
+- Create: `tongxi/test/core/supabase_client_test.dart`
 
 - [ ] **Step 1: 写测试**
 
-创建 `mighty_rabbit/test/core/supabase_client_test.dart`：
+创建 `tongxi/test/core/supabase_client_test.dart`：
 
 ```dart
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mighty_rabbit/core/supabase_client.dart';
+import 'package:tong_xi/core/supabase_client.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
@@ -870,7 +870,7 @@ Expected: 编译失败，`initSupabase` 未定义。
 
 - [ ] **Step 3: 实现 supabase_client.dart**
 
-创建 `mighty_rabbit/lib/core/supabase_client.dart`：
+创建 `tongxi/lib/core/supabase_client.dart`：
 
 ```dart
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -899,7 +899,7 @@ Expected: `All tests passed!`
 - [ ] **Step 5: Commit**
 
 ```bash
-git add mighty_rabbit/lib/core/supabase_client.dart mighty_rabbit/test/core/supabase_client_test.dart
+git add tongxi/lib/core/supabase_client.dart tongxi/test/core/supabase_client_test.dart
 git commit -m "feat(core): add supabase client singleton"
 ```
 
@@ -908,11 +908,11 @@ git commit -m "feat(core): add supabase client singleton"
 ### Task 10: 主题配置
 
 **Files:**
-- Create: `mighty_rabbit/lib/config/theme.dart`
+- Create: `tongxi/lib/config/theme.dart`
 
 - [ ] **Step 1: 实现 theme.dart**
 
-创建 `mighty_rabbit/lib/config/theme.dart`：
+创建 `tongxi/lib/config/theme.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
@@ -939,7 +939,7 @@ class AppTheme {
 - [ ] **Step 2: 验证分析通过**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/config/theme.dart
 ```
 
@@ -949,7 +949,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/config/theme.dart
+git add tongxi/lib/config/theme.dart
 git commit -m "feat(config): add app theme"
 ```
 
@@ -958,18 +958,18 @@ git commit -m "feat(config): add app theme"
 ### Task 11: 占位页 & Shell 底部导航
 
 **Files:**
-- Create: `mighty_rabbit/lib/features/shell/placeholder_screen.dart`
-- Create: `mighty_rabbit/lib/features/shell/shell_scaffold.dart`
-- Create: `mighty_rabbit/test/features/shell/shell_scaffold_test.dart`
+- Create: `tongxi/lib/features/shell/placeholder_screen.dart`
+- Create: `tongxi/lib/features/shell/shell_scaffold.dart`
+- Create: `tongxi/test/features/shell/shell_scaffold_test.dart`
 
 - [ ] **Step 1: 写 Shell widget 测试**
 
-创建 `mighty_rabbit/test/features/shell/shell_scaffold_test.dart`：
+创建 `tongxi/test/features/shell/shell_scaffold_test.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mighty_rabbit/features/shell/shell_scaffold.dart';
+import 'package:tong_xi/features/shell/shell_scaffold.dart';
 
 void main() {
   testWidgets('ShellScaffold shows 5 bottom nav items', (tester) async {
@@ -1012,7 +1012,7 @@ void main() {
 - [ ] **Step 2: 跑测试确认失败**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter test test/features/shell/shell_scaffold_test.dart
 ```
 
@@ -1020,7 +1020,7 @@ Expected: 编译失败，`ShellScaffold` 未定义。
 
 - [ ] **Step 3: 实现 placeholder_screen.dart**
 
-创建 `mighty_rabbit/lib/features/shell/placeholder_screen.dart`：
+创建 `tongxi/lib/features/shell/placeholder_screen.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
@@ -1045,7 +1045,7 @@ class PlaceholderScreen extends StatelessWidget {
 
 - [ ] **Step 4: 实现 shell_scaffold.dart**
 
-创建 `mighty_rabbit/lib/features/shell/shell_scaffold.dart`：
+创建 `tongxi/lib/features/shell/shell_scaffold.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
@@ -1096,7 +1096,7 @@ Expected: `All tests passed!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/features/shell mighty_rabbit/test/features/shell
+git add tongxi/lib/features/shell tongxi/test/features/shell
 git commit -m "feat(shell): add bottom nav scaffold with placeholder screens"
 ```
 
@@ -1105,18 +1105,18 @@ git commit -m "feat(shell): add bottom nav scaffold with placeholder screens"
 ### Task 12: go_router 配置
 
 **Files:**
-- Create: `mighty_rabbit/lib/router/app_router.dart`
+- Create: `tongxi/lib/router/app_router.dart`
 
 - [ ] **Step 1: 实现 app_router.dart**
 
-创建 `mighty_rabbit/lib/router/app_router.dart`：
+创建 `tongxi/lib/router/app_router.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mighty_rabbit/features/shell/placeholder_screen.dart';
-import 'package:mighty_rabbit/features/shell/shell_scaffold.dart';
+import 'package:tong_xi/features/shell/placeholder_screen.dart';
+import 'package:tong_xi/features/shell/shell_scaffold.dart';
 
 class AppRoutes {
   const AppRoutes._();
@@ -1180,7 +1180,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 - [ ] **Step 2: 验证分析**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze lib/router
 ```
 
@@ -1190,7 +1190,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/router/app_router.dart
+git add tongxi/lib/router/app_router.dart
 git commit -m "feat(router): add go_router with shell branches"
 ```
 
@@ -1199,27 +1199,27 @@ git commit -m "feat(router): add go_router with shell branches"
 ### Task 13: App 与 main 入口装配
 
 **Files:**
-- Create: `mighty_rabbit/lib/app.dart`
-- Modify: `mighty_rabbit/lib/main.dart`
+- Create: `tongxi/lib/app.dart`
+- Modify: `tongxi/lib/main.dart`
 
 - [ ] **Step 1: 实现 app.dart**
 
-创建 `mighty_rabbit/lib/app.dart`：
+创建 `tongxi/lib/app.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/config/theme.dart';
-import 'package:mighty_rabbit/router/app_router.dart';
+import 'package:tong_xi/config/theme.dart';
+import 'package:tong_xi/router/app_router.dart';
 
-class MightyRabbitApp extends ConsumerWidget {
-  const MightyRabbitApp({super.key});
+class TongXiApp extends ConsumerWidget {
+  const TongXiApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
     return MaterialApp.router(
-      title: 'Mighty Rabbit',
+      title: '同席 (TongXi)',
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
@@ -1232,14 +1232,14 @@ class MightyRabbitApp extends ConsumerWidget {
 
 - [ ] **Step 2: 覆盖 main.dart**
 
-覆盖 `mighty_rabbit/lib/main.dart`：
+覆盖 `tongxi/lib/main.dart`：
 
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/app.dart';
-import 'package:mighty_rabbit/config/env.dart';
-import 'package:mighty_rabbit/core/supabase_client.dart';
+import 'package:tong_xi/app.dart';
+import 'package:tong_xi/config/env.dart';
+import 'package:tong_xi/core/supabase_client.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -1251,14 +1251,14 @@ Future<void> main() async {
 
   await initSupabase(url: Env.supabaseUrl, anonKey: Env.supabaseAnonKey);
 
-  runApp(const ProviderScope(child: MightyRabbitApp()));
+  runApp(const ProviderScope(child: TongXiApp()));
 }
 ```
 
 - [ ] **Step 3: 验证整体分析通过**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter analyze
 ```
 
@@ -1268,7 +1268,7 @@ Expected: `No issues found!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/lib/app.dart mighty_rabbit/lib/main.dart
+git add tongxi/lib/app.dart tongxi/lib/main.dart
 git commit -m "feat: wire app, router, theme, and supabase bootstrap"
 ```
 
@@ -1277,18 +1277,18 @@ git commit -m "feat: wire app, router, theme, and supabase bootstrap"
 ### Task 14: 冒烟集成测试
 
 **Files:**
-- Create: `mighty_rabbit/integration_test/smoke_test.dart`
+- Create: `tongxi/integration_test/smoke_test.dart`
 
 - [ ] **Step 1: 写集成测试**
 
-创建 `mighty_rabbit/integration_test/smoke_test.dart`：
+创建 `tongxi/integration_test/smoke_test.dart`：
 
 ```dart
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:mighty_rabbit/app.dart';
+import 'package:tong_xi/app.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mighty_rabbit/core/supabase_client.dart';
+import 'package:tong_xi/core/supabase_client.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -1299,7 +1299,7 @@ void main() {
       anonKey: const String.fromEnvironment('SUPABASE_ANON_KEY'),
     );
 
-    await tester.pumpWidget(const ProviderScope(child: MightyRabbitApp()));
+    await tester.pumpWidget(const ProviderScope(child: TongXiApp()));
     await tester.pumpAndSettle();
 
     expect(find.text('发现'), findsWidgets);
@@ -1323,7 +1323,7 @@ supabase start
 - [ ] **Step 3: 跑集成测试**
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter test integration_test/smoke_test.dart \
   --dart-define=SUPABASE_URL=http://127.0.0.1:54321 \
   --dart-define=SUPABASE_ANON_KEY=<上一步拿到的 anon key>
@@ -1335,7 +1335,7 @@ Expected: `All tests passed!`
 
 ```bash
 cd /Users/neil/Documents/projects/personal/demo-01
-git add mighty_rabbit/integration_test/smoke_test.dart
+git add tongxi/integration_test/smoke_test.dart
 git commit -m "test: add smoke integration test for app boot"
 ```
 
@@ -1364,7 +1364,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: mighty_rabbit
+        working-directory: tongxi
     steps:
       - uses: actions/checkout@v4
 
@@ -1439,7 +1439,7 @@ Expected: `flutter` 和 `migrations` job 均通过（绿勾）。
 覆盖仓库根 `README.md`：
 
 ````markdown
-# Mighty Rabbit
+# 同席 (TongXi)
 
 读书活动发现 + 预告 + 沉淀 移动端 App（iOS + Android）。
 
@@ -1471,7 +1471,7 @@ supabase start
 ### 跑 App
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter pub get
 flutter run \
   --dart-define=SUPABASE_URL=http://127.0.0.1:54321 \
@@ -1481,7 +1481,7 @@ flutter run \
 ### 跑测试
 
 ```bash
-cd mighty_rabbit
+cd tongxi
 flutter test \
   --dart-define=SUPABASE_URL=http://127.0.0.1:54321 \
   --dart-define=SUPABASE_ANON_KEY=<anon key>
@@ -1489,7 +1489,7 @@ flutter test \
 
 ## 目录结构
 
-- `mighty_rabbit/` — Flutter 工程
+- `tongxi/` — Flutter 工程
 - `supabase/` — 数据库 migration + 本地配置
 - `docs/superpowers/` — 产品设计 + 实现计划
 - `.github/workflows/` — CI 配置
@@ -1517,7 +1517,7 @@ git commit -m "docs: add dev setup instructions to readme"
 
 ### 功能性验收
 
-- [ ] `flutter analyze` 在 `mighty_rabbit/` 下无任何警告或错误
+- [ ] `flutter analyze` 在 `tongxi/` 下无任何警告或错误
 - [ ] `flutter test` 全绿（所有 widget/unit 测试通过）
 - [ ] `flutter run` 能启动 App，底部 5 个 Tab 显示正常并可切换
 - [ ] `supabase start` + `supabase migration up --local` 三个 migration 全部成功

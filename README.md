@@ -1,4 +1,4 @@
-# Mighty Rabbit
+# 同席 (TongXi)
 
 读书活动发现 + 预告 + 沉淀 移动端 App（iOS + Android）。
 
@@ -48,7 +48,7 @@ flutter test \
 
 ## 目录结构
 
-- `mighty_rabbit/` — Flutter 工程
+- `tongxi/` — Flutter 工程
 - `supabase/` — 数据库 migration + 本地配置
 - `docs/superpowers/` — 产品设计 + 实现计划
 - `.github/workflows/` — CI 配置
