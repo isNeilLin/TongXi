@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mighty Rabbit — Issue 01 · Design Studies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..900,0..100;1,9..144,300..900,0..100&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Warm paper palette */
+  --paper: #F6EFE3;
+  --paper-2: #EEE5D3;
+  --paper-3: #E4D9C2;
+  --ink: #1E1A16;
+  --ink-2: #3A322A;
+  --ink-3: #6A5F51;
+  --ink-4: #9A8E7E;
+  --rule: #D6C9AE;
+
+  /* Accent */
+  --terracotta: #B44A3C;
+  --terracotta-dark: #8C3528;
+  --sage: #5D6B5A;
+  --plum: #3D1F3D;
+  --cream: #FAF6EC;
+
+  /* Typography */
+  --serif-display: "Fraunces", "Songti SC", "STSong", "Source Han Serif SC", serif;
+  --serif-body: "Newsreader", "Songti SC", "STSong", "Source Han Serif SC", serif;
+  --sans: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --cn-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+
+  /* Rhythm */
+  --gutter: 24px;
+  --baseline: 26px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif-body);
+  font-optical-sizing: auto;
+  font-variation-settings: "opsz" 16;
+  line-height: 1.625;
+  font-size: 17px;
+  /* Paper grain */
+  background-image:
+    radial-gradient(ellipse at top left, rgba(180,74,60,0.03) 0%, transparent 40%),
+    radial-gradient(ellipse at bottom right, rgba(61,31,61,0.03) 0%, transparent 40%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='3'/><feColorMatrix values='0 0 0 0 0.12  0 0 0 0 0.1  0 0 0 0 0.08  0 0 0 0.035 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-attachment: fixed;
+}
+
+::selection { background: var(--terracotta); color: var(--cream); }
+
+/* ================== Layout shell ================== */
+.page {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 48px;
+}
+@media (max-width: 800px) { .page { padding: 0 24px; } }
+
+/* ================== Masthead ================== */
+.masthead {
+  border-bottom: 1px solid var(--ink);
+  padding-top: 32px;
+  padding-bottom: 24px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: baseline;
+  gap: 24px;
+}
+.mast-left, .mast-right {
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.mast-right { text-align: right; }
+.mast-center {
+  text-align: center;
+  font-family: var(--serif-display);
+  font-variation-settings: "opsz" 144, "SOFT" 50;
+  font-weight: 500;
+  font-style: italic;
+  font-size: clamp(32px, 5vw, 56px);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.mast-center .amp {
+  font-style: italic;
+  color: var(--terracotta);
+  font-variation-settings: "opsz" 144, "SOFT" 100, "wght" 300;
+}
+
+/* Sub masthead */
+.submast {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  padding: 14px 0;
+  border-bottom: 3px double var(--ink);
+  font-family: var(--sans);
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.submast > * { text-align: center; }
+.submast > :first-child { text-align: left; }
+.submast > :last-child { text-align: right; }
+
+/* ================== Hero / manifesto ================== */
+.hero {
+  padding: 80px 0 96px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  align-items: end;
+}
+@media (max-width: 900px) { .hero { grid-template-columns: 1fr; gap: 32px; } }
+
+.hero-title {
+  font-family: var(--serif-display);
+  font-weight: 350;
+  font-size: clamp(56px, 9vw, 132px);
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  font-variation-settings: "opsz" 144, "SOFT" 30;
+}
+.hero-title em {
+  font-style: italic;
+  color: var(--terracotta);
+  font-variation-settings: "opsz" 144, "SOFT" 100, "wght" 280;
+  padding-right: 0.04em;
+}
+.hero-title .cn {
+  display: block;
+  font-family: var(--serif-display);
+  font-size: 0.35em;
+  font-style: normal;
+  letter-spacing: 0.15em;
+  color: var(--ink-2);
+  margin-top: 0.8em;
+  font-weight: 400;
+}
+
+.hero-deck {
+  font-family: var(--serif-body);
+  font-style: italic;
+  font-size: 22px;
+  line-height: 1.45;
+  color: var(--ink-2);
+  font-variation-settings: "opsz" 36;
+  max-width: 520px;
+  text-wrap: balance;
+}
+.hero-deck::before {
+  content: "";
+  display: block;
+  width: 48px;
+  border-top: 1px solid var(--ink);
+  margin-bottom: 20px;
+}
+.hero-deck .meta {
+  display: block;
+  margin-top: 28px;
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-style: normal;
+  color: var(--ink-3);
+}
+
+/* ================== Section framing ================== */
+section { padding: 72px 0; border-top: 1px solid var(--rule); }
+section.nopad-top { border-top: 0; }
+
+.sec-num {
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--terracotta);
+  margin-bottom: 16px;
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+.sec-num::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--rule);
+}
+.sec-title {
+  font-family: var(--serif-display);
+  font-weight: 400;
+  font-size: clamp(36px, 5vw, 64px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  margin-bottom: 24px;
+  font-variation-settings: "opsz" 144, "SOFT" 40;
+  max-width: 900px;
+}
+.sec-title em {
+  font-style: italic;
+  font-variation-settings: "opsz" 144, "SOFT" 100, "wght" 280;
+  color: var(--terracotta);
+}
+.sec-dek {
+  font-family: var(--serif-body);
+  font-style: italic;
+  font-size: 19px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  max-width: 680px;
+  margin-bottom: 48px;
+  font-variation-settings: "opsz" 32;
+}
+
+/* ================== Palette ================== */
+.palette {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1px;
+  background: var(--ink);
+  border: 1px solid var(--ink);
+}
+@media (max-width: 900px) { .palette { grid-template-columns: repeat(3, 1fr); } }
+.swatch {
+  aspect-ratio: 3/4;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  transition: transform 180ms ease;
+}
+.swatch:hover { transform: scale(1.02); z-index: 1; box-shadow: 0 12px 40px rgba(30,26,22,0.18); }
+.swatch .name {
+  font-family: var(--serif-display);
+  font-style: italic;
+  font-size: 24px;
+  line-height: 1.05;
+  font-variation-settings: "opsz" 48, "SOFT" 80;
+}
+.swatch .hex {
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.swatch.paper { background: var(--paper); color: var(--ink); }
+.swatch.paper2 { background: var(--paper-2); color: var(--ink); }
+.swatch.ink { background: var(--ink); color: var(--paper); }
+.swatch.terracotta { background: var(--terracotta); color: var(--cream); }
+.swatch.sage { background: var(--sage); color: var(--cream); }
+.swatch.plum { background: var(--plum); color: var(--cream); }
+
+/* ================== Type specimens ================== */
+.type-specimen {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 40px;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--rule);
+  align-items: baseline;
+}
+.type-specimen:last-child { border-bottom: 0; }
+@media (max-width: 700px) { .type-specimen { grid-template-columns: 1fr; gap: 8px; } }
+.type-label {
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.type-label em { color: var(--terracotta); font-style: normal; }
+.type-sample { line-height: 1.1; }
+.t-display {
+  font-family: var(--serif-display);
+  font-size: 72px;
+  font-style: italic;
+  font-weight: 350;
+  letter-spacing: -0.02em;
+  font-variation-settings: "opsz" 144, "SOFT" 100;
+}
+.t-headline {
+  font-family: var(--serif-display);
+  font-size: 42px;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  font-variation-settings: "opsz" 72, "SOFT" 30;
+}
+.t-title {
+  font-family: var(--serif-body);
+  font-size: 26px;
+  font-weight: 500;
+  font-variation-settings: "opsz" 36;
+}
+.t-body {
+  font-family: var(--serif-body);
+  font-size: 17px;
+  line-height: 1.625;
+  font-variation-settings: "opsz" 16;
+}
+.t-caption {
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* ================== Gallery of screens ================== */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 64px 48px;
+  padding-top: 40px;
+}
+
+.screen-study {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.screen-caption {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.screen-caption .num {
+  font-family: var(--serif-display);
+  font-style: italic;
+  font-size: 32px;
+  color: var(--terracotta);
+  font-variation-settings: "opsz" 48, "SOFT" 100;
+  line-height: 1;
+}
+.screen-caption .title {
+  font-family: var(--serif-display);
+  font-size: 22px;
+  font-weight: 400;
+  flex: 1;
+}
+.screen-caption .tag {
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.screen-annotation {
+  font-family: var(--serif-body);
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-2);
+  max-width: 340px;
+  font-variation-settings: "opsz" 24;
+}
+
+/* ================== Phone frame ================== */
+.phone {
+  width: 340px;
+  height: 720px;
+  background: var(--ink);
+  border-radius: 48px;
+  padding: 10px;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.08) inset,
+    0 0 0 1px var(--ink),
+    0 30px 60px -12px rgba(30,26,22,0.28),
+    0 12px 24px -6px rgba(30,26,22,0.12);
+  position: relative;
+  margin: 0 auto;
+  overflow: hidden;
+}
+.phone::before {
+  /* dynamic island */
+  content: "";
+  position: absolute;
+  top: 20px; left: 50%;
+  transform: translateX(-50%);
+  width: 100px; height: 30px;
+  background: #000;
+  border-radius: 16px;
+  z-index: 20;
+}
+.phone-inner {
+  width: 100%;
+  height: 100%;
+  background: var(--paper);
+  border-radius: 40px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.phone-statusbar {
+  height: 56px;
+  padding: 18px 32px 0;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+.phone-statusbar .time { font-weight: 500; }
+.phone-statusbar .icons { display: flex; gap: 4px; align-items: center; font-size: 9px; letter-spacing: 0.04em; }
+
+.phone-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 20px;
+  /* hide scrollbar but keep scroll */
+  scrollbar-width: none;
+}
+.phone-body::-webkit-scrollbar { display: none; }
+
+.phone-nav {
+  height: 76px;
+  padding: 10px 12px 18px;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
+  flex-shrink: 0;
+}
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--sans);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+}
+.nav-item .ico {
+  width: 22px; height: 22px;
+  display: flex; align-items: center; justify-content: center;
+}
+.nav-item.active { color: var(--terracotta); }
+.nav-item.active .ico svg { stroke: var(--terracotta); }
+.nav-item svg { stroke: var(--ink-4); stroke-width: 1.4; fill: none; width: 22px; height: 22px; }
+
+/* ===== Phone page headers ===== */
+.p-head {
+  padding: 14px 0 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 14px;
+}
+.p-head .brand {
+  font-family: var(--serif-display);
+  font-style: italic;
+  font-size: 22px;
+  line-height: 1;
+  font-variation-settings: "opsz" 36, "SOFT" 80;
+}
+.p-head .date {
+  font-family: var(--sans);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* ===== Chip row ===== */
+.chips {
+  display: flex;
+  gap: 8px;
+  padding: 4px 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  font-family: var(--cn-sans);
+  font-size: 12px;
+  color: var(--ink-2);
+  background: var(--paper);
+}
+.chip.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+/* ===== Section labels inside phone ===== */
+.p-section-label {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 18px 0 10px;
+}
+.p-section-label .day {
+  font-family: var(--serif-display);
+  font-style: italic;
+  font-size: 20px;
+  color: var(--ink);
+  font-variation-settings: "opsz" 36, "SOFT" 60;
+}
+.p-section-label .day-sub {
+  font-family: var(--sans);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  border-top: 1px solid var(--rule);
+  padding-top: 4px;
+  flex: 1;
+}
+
+/* ===== Session card inside phone ===== */
+.s-card {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.s-card:last-child { border-bottom: 0; }
+.s-card .cover {
+  width: 52px; height: 68px;
+  background: var(--paper-3);
+  border-radius: 2px;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: 0 1px 2px rgba(30,26,22,0.08);
+}
+.s-card .cover::after {
+  content: "";
+  position: absolute;
+  left: 4px; top: 0; bottom: 0;
+  width: 1px;
+  background: rgba(30,26,22,0.08);
+}
+.s-card .cover.c1 { background: linear-gradient(155deg, #A3714D 0%, #6D4A33 100%); }
+.s-card .cover.c2 { background: linear-gradient(155deg, #4A5A54 0%, #2D3935 100%); }
+.s-card .cover.c3 { background: linear-gradient(155deg, #8E3E36 0%, #5D2620 100%); }
+.s-card .cover.c4 { background: linear-gradient(155deg, #B59462 0%, #7D5E31 100%); }
+.s-card .cover.c5 { background: linear-gradient(155deg, #5F4B6E 0%, #3A2A4A 100%); }
+.s-card .meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  justify-content: space-between;
+}
+.s-card .book {
+  font-family: var(--serif-display);
+  font-size: 16px;
+  line-height: 1.2;
+  font-weight: 500;
+  color: var(--ink);
+  letter-spacing: -0.005em;
+  font-variation-settings: "opsz" 24;
+}
+.s-card .topic {
+  font-family: var(--serif-body);
+  font-style: italic;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--ink-2);
+  font-variation-settings: "opsz" 16;
+}
+.s-card .line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--sans);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-top: 2px;
+}
+.s-card .line .dot { width: 2px; height: 2px; background: var(--ink-3); border-radius: 50%; }
+.s-card .line .host {
+  font-family: var(--serif-body);
+  font-style: italic;
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-2);
+  margin-left: auto;
+}
+
+/* =========================================================
+   Screen 2: Session Detail
+========================================================= */
+.detail-back {
+  padding: 10px 0 14px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.detail-back .link {
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.detail-hero {
+  margin: 0 -20px;
+  padding: 0 20px 24px;
+  display: grid;
+  grid-template-columns: 86px 1fr;
+  gap: 16px;
+  align-items: end;
+  position: relative;
+  min-height: 200px;
+}
+.detail-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(180,74,60,0.12) 0%, transparent 70%),
+    linear-gradient(180deg, rgba(61,31,61,0.08) 0%, transparent 100%);
+  z-index: 0;
+}
+.detail-hero > * { position: relative; z-index: 1; }
+.detail-hero .cover {
+  width: 86px; height: 120px;
+  background: linear-gradient(155deg, #A3714D 0%, #6D4A33 100%);
+  border-radius: 3px;
+  box-shadow: 0 4px 18px rgba(30,26,22,0.25);
+  position: relative;
+}
+.detail-hero .cover::after {
+  content: "";
+  position: absolute;
+  left: 6px; top: 0; bottom: 0;
+  width: 1px;
+  background: rgba(255,255,255,0.12);
+}
+.detail-hero .title-block { padding-bottom: 4px; }
+.detail-hero .category {
+  font-family: var(--sans);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--terracotta);
+  margin-bottom: 6px;
+}
+.detail-hero h1 {
+  font-family: var(--serif-display);
+  font-size: 26px;
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  font-variation-settings: "opsz" 48, "SOFT" 60;
+}
+
+.detail-topic {
+  font-family: var(--serif-body);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+  padding: 16px 0 14px;
+  font-variation-settings: "opsz" 24;
+}
+
+.detail-meta {
+  display: flex;
+  justify-content: space-between;
+  padding: 16px 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.detail-meta .block {
+  display: flex; flex-direction: column; gap: 4px;
+}
+.detail-meta .k {
+  font-family: var(--sans);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.detail-meta .v {
+  font-family: var(--serif-display);
+  font-style: italic;
+  font-size: 18px;
+  color: var(--ink);
+  font-variation-settings: "opsz" 36, "SOFT" 80;
+}
+.detail-meta .v small {
+  font-family: var(--sans);
+  font-style: normal;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  margin-left: 4px;
+}
+
+.detail-desc {
+  padding: 16px 0;
+  font-family: var(--serif-body);
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ink-2);
+  font-variation-settings: "opsz" 18;
+}
+.detail-desc p + p { margin-top: 10px; }
+.detail-desc em { font-style: italic; color: var(--ink); }
+
+.detail-host {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.detail-host .ava {
+  width: 40px; height: 40px;
+  background: var(--sage);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--cream);
+  font-family: var(--serif-display);
+  font-style: italic;
+  font-size: 18px;
+  font-variation-settings: "opsz" 36;
+}
+.detail-host .name {
+  font-family: var(--serif-display);
+  font-size: 15px;
+  font-weight: 500;
+  font-variation-settings: "opsz" 24;
+}
+.detail-host .host-meta {
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+}
+.detail-host .arrow {
+  margin-left: auto;
+  font-family: var(--sans);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.detail-cta {
+  margin: 20px 0 10px;
+  padding: 14px 18px;
+  background: var(--terracotta);
+  color: var(--cream);
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: var(--serif-display);
+  font-style: italic;
+  font-size: 16px;
+  font-variation-settings: "opsz" 24, "SOFT" 100;
+  box-shadow: 0 10px 24px -8px rgba(180,74,60,0.4);
+}
+.detail-cta.disabled {
+  background: transparent;
+  color: var(--ink-3);
+  border: 1px dashed var(--rule);
+  box-shadow: none;
+  font-family: var(--sans);
+  font-style: normal;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.detail-comments {
+  padding: 18px 0 10px;
+}
+.detail-comments h3 {
+  font-family: var(--serif-display);
+  font-style: italic;
+  font-size: 18px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 12px;
+  font-variation-settings: "opsz" 36, "SOFT" 60;
+}
+.comment {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--serif-body);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.comment:last-child { border-bottom: 0; }
+.comment .who {
+  display: block;
+  font-family: var(--sans);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 4px;
+}
+.comment .who strong {
+  font-family: var(--serif-body);
+  font-size: 12px;
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+  margin-right: 8px;
+}
+
+/* =========================================================
+   Screen 3: Host Profile
+========================================================= */
+.host-hero {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: center;
+}
+.host-hero .ava-lg {
+  width: 76px; height: 76px;
+  background: linear-gradient(135deg, var(--terracotta), var(--plum));
+  border-radius: 50%;
+  margin: 0 auto 14px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--cream);
+  font-family: var(--serif-display);
+  font-style: italic;
+  font-size: 30px;
+  font-variation-settings: "opsz" 48, "SOFT" 80;
+}
+.host-hero h2 {
+  font-family: var(--serif-display);
+  font-size: 24px;
+  font-weight: 400;
+  font-variation-settings: "opsz" 36, "SOFT" 40;
+  margin-bottom: 4px;
+}
+.host-hero .bio {
+  font-family: var(--serif-body);
+  font-style: italic;
+  font-size: 13px;
+  color: var(--ink-2);
+  line-height: 1.5;
+  max-width: 240px;
+  margin: 0 auto;
+  font-variation-settings: "opsz" 18;
+}
+
+.host-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.host-stats .stat {
+  text-align: center;
+  position: relative;
+}
+.host-stats .stat + .stat::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 14%; bottom: 14%;
+  width: 1px;
+  background: var(--rule);
+}
+.host-stats .num {
+  font-family: var(--serif-display);
+  font-style: italic;
+  font-size: 28px;
+  line-height: 1;
+  color: var(--ink);
+  font-variation-settings: "opsz" 48, "SOFT" 80;
+  margin-bottom: 4px;
+}
+.host-stats .num .suffix { font-size: 14px; color: var(--ink-3); font-style: normal; font-family: var(--sans); letter-spacing: 0.06em; margin-left: 2px;}
+.host-stats .num .star { color: var(--terracotta); }
+.host-stats .lbl {
+  font-family: var(--sans);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.host-follow {
+  margin: 16px 0 8px;
+  padding: 12px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  text-align: center;
+  font-family: var(--serif-display);
+  font-style: italic;
+  font-size: 15px;
+  font-variation-settings: "opsz" 24, "SOFT" 80;
+  color: var(--ink);
+}
+.host-follow.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.host-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 20px 0 8px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 2px;
+}
+.host-section-head h3 {
+  font-family: var(--serif-display);
+  font-style: italic;
+  font-size: 17px;
+  font-variation-settings: "opsz" 36, "SOFT" 60;
+}
+.host-section-head .count {
+  font-family: var(--sans);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* =========================================================
+   Screen 4: Publish
+========================================================= */
+.pub-head {
+  padding: 14px 0 18px;
+  display: flex; justify-content: space-between; align-items: baseline;
+  border-bottom: 1px solid var(--rule);
+}
+.pub-head h1 {
+  font-family: var(--serif-display);
+  font-style: italic;
+  font-size: 22px;
+  font-variation-settings: "opsz" 36, "SOFT" 60;
+}
+.pub-head .close {
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.pub-uploader {
+  margin-top: 16px;
+  aspect-ratio: 3/2;
+  border: 1px dashed var(--rule);
+  border-radius: 8px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 8px;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      transparent 0 8px,
+      rgba(180,74,60,0.03) 8px 9px
+    );
+}
+.pub-uploader .plus {
+  font-family: var(--serif-display);
+  font-size: 28px;
+  color: var(--terracotta);
+  font-weight: 300;
+  line-height: 1;
+}
+.pub-uploader .txt {
+  font-family: var(--serif-body);
+  font-style: italic;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.pub-field {
+  padding: 16px 0 6px;
+  border-bottom: 1px solid var(--rule);
+}
+.pub-field .label {
+  font-family: var(--sans);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+}
+.pub-field .label .req { color: var(--terracotta); }
+.pub-field .input {
+  font-family: var(--serif-display);
+  font-size: 20px;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--ink);
+  font-variation-settings: "opsz" 36, "SOFT" 60;
+  padding: 2px 0 6px;
+}
+.pub-field .input.small {
+  font-size: 15px;
+  font-family: var(--serif-body);
+  font-style: normal;
+  font-variation-settings: "opsz" 20;
+}
+.pub-field.placeholder .input { color: var(--ink-4); font-style: italic; }
+
+.pub-cats {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  padding: 10px 0 4px;
+}
+.pub-cat {
+  padding: 5px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  font-family: var(--cn-sans);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.pub-cat.on {
+  background: var(--terracotta);
+  border-color: var(--terracotta);
+  color: var(--cream);
+}
+
+.pub-time-row {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 12px;
+}
+
+.pub-cta {
+  margin: 22px 0 12px;
+  padding: 14px;
+  background: var(--ink);
+  color: var(--paper);
+  text-align: center;
+  border-radius: 999px;
+  font-family: var(--serif-display);
+  font-style: italic;
+  font-size: 15px;
+  font-variation-settings: "opsz" 24, "SOFT" 80;
+}
+
+/* =========================================================
+   Screen 5: Login / Welcome
+========================================================= */
+.login-wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  padding: 40px 4px 20px;
+}
+.login-hero .kicker {
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--terracotta);
+  margin-bottom: 16px;
+}
+.login-hero h1 {
+  font-family: var(--serif-display);
+  font-size: 44px;
+  line-height: 1;
+  font-weight: 350;
+  letter-spacing: -0.03em;
+  font-variation-settings: "opsz" 144, "SOFT" 40;
+  margin-bottom: 8px;
+}
+.login-hero h1 em {
+  font-style: italic;
+  color: var(--terracotta);
+  font-variation-settings: "opsz" 144, "SOFT" 100, "wght" 280;
+}
+.login-hero .tag {
+  font-family: var(--serif-body);
+  font-style: italic;
+  font-size: 16px;
+  color: var(--ink-2);
+  line-height: 1.45;
+  max-width: 260px;
+  margin-top: 14px;
+  font-variation-settings: "opsz" 24;
+}
+.login-hero .tag::before {
+  content: "";
+  display: block;
+  width: 28px;
+  border-top: 1px solid var(--ink);
+  margin-bottom: 14px;
+}
+
+.login-form {
+  margin-top: 32px;
+}
+.login-phone {
+  padding: 14px 0 10px;
+  border-bottom: 2px solid var(--ink);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--serif-display);
+  font-style: italic;
+  font-variation-settings: "opsz" 36, "SOFT" 80;
+}
+.login-phone .code {
+  color: var(--ink-3);
+  font-size: 22px;
+}
+.login-phone .num {
+  font-size: 22px;
+  color: var(--ink);
+  flex: 1;
+}
+.login-phone .num.placeholder { color: var(--ink-4); }
+
+.login-cta {
+  margin-top: 20px;
+  padding: 14px;
+  background: var(--terracotta);
+  color: var(--cream);
+  text-align: center;
+  border-radius: 999px;
+  font-family: var(--serif-display);
+  font-style: italic;
+  font-size: 16px;
+  font-variation-settings: "opsz" 24, "SOFT" 100;
+}
+
+.login-divider {
+  display: flex; align-items: center; gap: 12px;
+  margin: 28px 0 18px;
+}
+.login-divider hr {
+  flex: 1;
+  border: 0; height: 1px;
+  background: var(--rule);
+}
+.login-divider span {
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.login-oauth {
+  display: flex; flex-direction: column; gap: 10px;
+}
+.login-oauth .btn {
+  padding: 12px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  text-align: center;
+  font-family: var(--serif-body);
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--paper);
+  display: flex; align-items: center; justify-content: center;
+  gap: 10px;
+}
+.login-oauth .btn .ico { font-size: 14px; }
+
+.login-legal {
+  margin-top: 24px;
+  font-family: var(--serif-body);
+  font-style: italic;
+  font-size: 10.5px;
+  color: var(--ink-3);
+  text-align: center;
+  line-height: 1.5;
+}
+.login-legal a { color: var(--ink-2); text-decoration: underline; }
+
+/* =========================================================
+   Grid markers between sections
+========================================================= */
+.ruler-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  font-family: var(--sans);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  border-top: 1px dashed var(--rule);
+  border-bottom: 1px dashed var(--rule);
+  margin-bottom: 36px;
+}
+.ruler-row em { color: var(--terracotta); font-style: normal; }
+
+/* =========================================================
+   Colophon
+========================================================= */
+.colophon {
+  padding: 72px 0 96px;
+  text-align: center;
+  border-top: 3px double var(--ink);
+  margin-top: 64px;
+}
+.colophon .mark {
+  font-family: var(--serif-display);
+  font-style: italic;
+  font-size: 56px;
+  font-variation-settings: "opsz" 144, "SOFT" 100, "wght" 280;
+  color: var(--terracotta);
+  line-height: 1;
+  margin-bottom: 12px;
+}
+.colophon p {
+  font-family: var(--serif-body);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--ink-2);
+  max-width: 420px;
+  margin: 6px auto;
+  font-variation-settings: "opsz" 20;
+}
+.colophon .meta {
+  margin-top: 24px;
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* =========================================================
+   Principles grid
+========================================================= */
+.principles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 40px 32px;
+  counter-reset: p;
+}
+@media (max-width: 800px) { .principles { grid-template-columns: 1fr; } }
+.principle {
+  counter-increment: p;
+  padding-top: 24px;
+  border-top: 1px solid var(--ink);
+  position: relative;
+}
+.principle::before {
+  content: counter(p, decimal-leading-zero);
+  position: absolute;
+  top: 24px; right: 0;
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--terracotta);
+}
+.principle h3 {
+  font-family: var(--serif-display);
+  font-size: 26px;
+  font-weight: 400;
+  font-variation-settings: "opsz" 36, "SOFT" 40;
+  margin-bottom: 12px;
+  letter-spacing: -0.01em;
+}
+.principle h3 em {
+  font-style: italic;
+  color: var(--terracotta);
+}
+.principle p {
+  font-family: var(--serif-body);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  font-variation-settings: "opsz" 20;
+}
+
+/* Reveal animation */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.reveal { opacity: 0; animation: rise 800ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+.reveal.d1 { animation-delay: 80ms; }
+.reveal.d2 { animation-delay: 160ms; }
+.reveal.d3 { animation-delay: 240ms; }
+.reveal.d4 { animation-delay: 320ms; }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+<!-- ================= MASTHEAD ================= -->
+<header class="masthead reveal">
+  <div class="mast-left">№ 01 · MMXXVI</div>
+  <h1 class="mast-center">Mighty <span class="amp">Rabbit</span></h1>
+  <div class="mast-right">Design · Studies · 一号</div>
+</header>
+<div class="submast">
+  <div>A Salon of Readers</div>
+  <div>Issue 01 · Foundations</div>
+  <div>Claude × 产品设计</div>
+</div>
+
+<!-- ================= HERO ================= -->
+<section class="hero nopad-top">
+  <h2 class="hero-title reveal d1">
+    A quiet <em>invitation</em><br>
+    to read<br>
+    <em>out loud.</em>
+    <span class="cn">读书不必独自进行</span>
+  </h2>
+  <aside class="hero-deck reveal d2">
+    Mighty Rabbit 是一座线上沙龙——
+    主讲人约定时间、选一本书、开一场分享；
+    听众在温暖的纸色里发现、预约、到场、再回来沉淀。
+    <span class="meta">五个页面 · 一套色板 · 一种调性</span>
+  </aside>
+</section>
+
+<!-- ================= PRINCIPLES ================= -->
+<section>
+  <div class="sec-num"><span>§ I</span><span>Design Principles</span></div>
+  <h2 class="sec-title">不像直播间，也不像阅读器。<em>像一封邀请函。</em></h2>
+  <p class="sec-dek">领读直播是一种被低估的内容形态——它需要仪式感，但不需要打赏特效；需要书卷气，但不需要拟物纸纹。我们在两者之间画一条新的线。</p>
+
+  <div class="principles">
+    <article class="principle">
+      <h3>克制的 <em>暖度</em></h3>
+      <p>纸色背景、陶土强调色、深胎色文字。不用白底紫调，不用霓虹，不用阴影堆砌。情绪来自字型与留白，不是来自装饰。</p>
+    </article>
+    <article class="principle">
+      <h3>衬线 <em>优先</em></h3>
+      <p>书名要像书名一样被对待——用 Fraunces 的斜体为它留一个显著位置；界面文字用 Newsreader，与中文宋体节奏接近，阅读即浏览。</p>
+    </article>
+    <article class="principle">
+      <h3>时间的 <em>重量</em></h3>
+      <p>场次的核心是"什么时候"。发现页按"今天 · 明天 · 本周"分段；详情页把日期时长做成印刷品级的排版；推送提醒恰到好处，不喧哗。</p>
+    </article>
+    <article class="principle">
+      <h3>不对称 <em>排版</em></h3>
+      <p>卡片左对齐，基线对齐。章节标题用尺规线代替背景块。异步节奏让眼睛在纸面上停留的时间变长——像在翻一本杂志，而不是刷信息流。</p>
+    </article>
+    <article class="principle">
+      <h3>一种 <em>强调色</em></h3>
+      <p>陶土红只在关键时刻出现——主 CTA、已读提示、主讲人评分。整屏超过两处就是滥用。其他用深胎色、深沙、鼠尾草三色承担层次。</p>
+    </article>
+    <article class="principle">
+      <h3>给主讲人 <em>体面</em></h3>
+      <p>评分来自用户但不喧宾夺主——小字符印章式呈现。主讲人主页是一张名片，不是仪表盘；关注按钮克制，如同一次点头。</p>
+    </article>
+  </div>
+</section>
+
+<!-- ================= PALETTE ================= -->
+<section>
+  <div class="sec-num"><span>§ II</span><span>Colour</span></div>
+  <h2 class="sec-title">Paper, <em>Ink</em>, 陶土。</h2>
+  <p class="sec-dek">主色板六种，各有定位：纸作为呼吸，墨作为支撑，陶土作为一次心跳。鼠尾草与深紫留给二级信息与头像背景。</p>
+
+  <div class="palette">
+    <div class="swatch paper">
+      <div class="name">Paper<br><em>纸</em></div>
+      <div class="hex">#F6EFE3 · BACKGROUND</div>
+    </div>
+    <div class="swatch paper2">
+      <div class="name">Paper 2<br><em>浅沙</em></div>
+      <div class="hex">#EEE5D3 · SURFACE</div>
+    </div>
+    <div class="swatch ink">
+      <div class="name">Ink<br><em>墨</em></div>
+      <div class="hex">#1E1A16 · TEXT · CTA</div>
+    </div>
+    <div class="swatch terracotta">
+      <div class="name">Terracotta<br><em>陶土</em></div>
+      <div class="hex">#B44A3C · ACCENT</div>
+    </div>
+    <div class="swatch sage">
+      <div class="name">Sage<br><em>鼠尾草</em></div>
+      <div class="hex">#5D6B5A · SECONDARY</div>
+    </div>
+    <div class="swatch plum">
+      <div class="name">Plum<br><em>深紫</em></div>
+      <div class="hex">#3D1F3D · TERTIARY</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TYPOGRAPHY ================= -->
+<section>
+  <div class="sec-num"><span>§ III</span><span>Typography</span></div>
+  <h2 class="sec-title">两支衬线，一支 <em>等宽</em>。</h2>
+  <p class="sec-dek">Fraunces 负责 display 与斜体——它的软边与光轴可变轴让书名自带情绪；Newsreader 承担正文与中等字号；IBM Plex Mono 承担标签与元信息的冷静侧。</p>
+
+  <div class="type-specimen">
+    <div class="type-label">Display <em>Italic</em> · Fraunces</div>
+    <div class="type-sample t-display">百年孤独</div>
+  </div>
+  <div class="type-specimen">
+    <div class="type-label">Headline · Fraunces Roman</div>
+    <div class="type-sample t-headline">于周五晚八时，聊一本被高估的书</div>
+  </div>
+  <div class="type-specimen">
+    <div class="type-label">Title · Newsreader Medium</div>
+    <div class="type-sample t-title">主讲人：张扬，北京大学比较文学博士</div>
+  </div>
+  <div class="type-specimen">
+    <div class="type-label">Body · Newsreader Regular</div>
+    <div class="type-sample t-body">这是一部关于时间的小说。布恩迪亚家族七代人在马孔多——一个虚构的加勒比小镇——的兴衰沉浮，像一场缓慢蔓延的雨。这一次的共读，我想从"线性时间"的视角切入，谈谈魔幻现实主义之下真实而残酷的历史感。</div>
+  </div>
+  <div class="type-specimen">
+    <div class="type-label">Caption · IBM Plex <em>Mono</em></div>
+    <div class="type-sample t-caption">2026 · MAY · 08 · FRIDAY · 20:00 CST · 60 MIN</div>
+  </div>
+</section>
+
+<!-- ================= SCREENS ================= -->
+<section>
+  <div class="sec-num"><span>§ IV</span><span>Screens</span></div>
+  <h2 class="sec-title">五面 <em>纸</em>。</h2>
+  <p class="sec-dek">从左至右：发现、场次详情、主讲人主页、发布、登录。每一屏都是真实 HTML 组件，不是图片——它们可以直接成为 Flutter 端的视觉参照。</p>
+
+  <div class="ruler-row">
+    <span>375 × 812 <em>pt</em></span>
+    <span>iOS · Android</span>
+    <span>Light Mode</span>
+    <span>Baseline · 8</span>
+    <span>No. 01 — 05</span>
+  </div>
+
+  <div class="gallery">
+
+    <!-- ===== Screen 1: Discover ===== -->
+    <div class="screen-study reveal d1">
+      <div class="screen-caption">
+        <span class="num">01</span>
+        <span class="title">发现 · Discover</span>
+        <span class="tag">/discover</span>
+      </div>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="phone-statusbar">
+            <span class="time">8:47</span>
+            <span class="icons">•• ·)) ▮▮</span>
+          </div>
+          <div class="phone-body">
+            <div class="p-head">
+              <span class="brand">发现</span>
+              <span class="date">05 · 08 · FRI</span>
+            </div>
+
+            <div class="chips">
+              <span class="chip active">全部</span>
+              <span class="chip">小说</span>
+              <span class="chip">社科</span>
+              <span class="chip">商业</span>
+              <span class="chip">技术</span>
+              <span class="chip">人文</span>
+              <span class="chip">诗歌</span>
+            </div>
+
+            <div class="p-section-label">
+              <span class="day">今天</span>
+              <span class="day-sub">Today · 3</span>
+            </div>
+
+            <div class="s-card">
+              <div class="cover c1"></div>
+              <div class="meta">
+                <div class="book">百年孤独</div>
+                <div class="topic">魔幻之下，时间如何坍缩</div>
+                <div class="line">
+                  <span>20:00</span><span class="dot"></span><span>60 MIN</span>
+                  <span class="host">张扬</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="s-card">
+              <div class="cover c2"></div>
+              <div class="meta">
+                <div class="book">枪炮、病菌与钢铁</div>
+                <div class="topic">历史的不对称从何而来</div>
+                <div class="line">
+                  <span>21:30</span><span class="dot"></span><span>90 MIN</span>
+                  <span class="host">Lin</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="s-card">
+              <div class="cover c3"></div>
+              <div class="meta">
+                <div class="book">活着</div>
+                <div class="topic">一场跨越时代的私人叙事</div>
+                <div class="line">
+                  <span>22:00</span><span class="dot"></span><span>45 MIN</span>
+                  <span class="host">阿南</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-section-label">
+              <span class="day">明天</span>
+              <span class="day-sub">Tomorrow · 2</span>
+            </div>
+
+            <div class="s-card">
+              <div class="cover c4"></div>
+              <div class="meta">
+                <div class="book">人类简史</div>
+                <div class="topic">从认知革命到想象共同体</div>
+                <div class="line">
+                  <span>19:30</span><span class="dot"></span><span>75 MIN</span>
+                  <span class="host">叶知秋</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="s-card">
+              <div class="cover c5"></div>
+              <div class="meta">
+                <div class="book">瓦尔登湖</div>
+                <div class="topic">关于"少即是多"的一次辩论</div>
+                <div class="line">
+                  <span>20:00</span><span class="dot"></span><span>60 MIN</span>
+                  <span class="host">Sophie</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <nav class="phone-nav">
+            <div class="nav-item active">
+              <span class="ico"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span>
+              <span>发现</span>
+            </div>
+            <div class="nav-item">
+              <span class="ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+              <span>搜索</span>
+            </div>
+            <div class="nav-item">
+              <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg></span>
+              <span>发布</span>
+            </div>
+            <div class="nav-item">
+              <span class="ico"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+              <span>消息</span>
+            </div>
+            <div class="nav-item">
+              <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg></span>
+              <span>我的</span>
+            </div>
+          </nav>
+        </div>
+      </div>
+      <p class="screen-annotation">分类横滑在纸色之上像一道色带；分段用尺规线而非背景块；主讲人名字用斜体悄然落在每张卡片右下。</p>
+    </div>
+
+    <!-- ===== Screen 2: Session Detail ===== -->
+    <div class="screen-study reveal d2">
+      <div class="screen-caption">
+        <span class="num">02</span>
+        <span class="title">场次详情 · Detail</span>
+        <span class="tag">/session/:id</span>
+      </div>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="phone-statusbar">
+            <span class="time">8:47</span>
+            <span class="icons">•• ·)) ▮▮</span>
+          </div>
+          <div class="phone-body">
+            <div class="detail-back">
+              <span class="link">← 返回</span>
+              <span class="link">分享</span>
+            </div>
+
+            <div class="detail-hero">
+              <div class="cover"></div>
+              <div class="title-block">
+                <div class="category">小说 · 魔幻现实主义</div>
+                <h1>百年孤独</h1>
+              </div>
+            </div>
+
+            <p class="detail-topic">魔幻之下，时间如何坍缩</p>
+
+            <div class="detail-meta">
+              <div class="block">
+                <span class="k">When</span>
+                <span class="v">5/8 Fri<small>20:00</small></span>
+              </div>
+              <div class="block">
+                <span class="k">Duration</span>
+                <span class="v">60<small>MIN</small></span>
+              </div>
+              <div class="block">
+                <span class="k">Room</span>
+                <span class="v">Tencent<small>外部</small></span>
+              </div>
+            </div>
+
+            <div class="detail-desc">
+              <p>布恩迪亚家族七代人在马孔多——一个虚构的加勒比小镇——的兴衰沉浮，像一场缓慢蔓延的雨。</p>
+              <p>这一次的共读，我会从 <em>线性时间</em> 的视角切入，谈谈魔幻现实主义之下真实而残酷的历史感。欢迎带着问题来。</p>
+            </div>
+
+            <div class="detail-host">
+              <div class="ava">张</div>
+              <div>
+                <div class="name">张扬</div>
+                <div class="host-meta">12 场 · ★ 4.6 · 228 粉丝</div>
+              </div>
+              <span class="arrow">→</span>
+            </div>
+
+            <div class="detail-cta disabled">开场前 15 分钟可进入</div>
+
+            <div class="detail-comments">
+              <h3>8 条评论</h3>
+              <div class="comment">
+                <span class="who"><strong>Lin</strong> · 3 分钟前</span>
+                读到第七章，简直上瘾。期待。
+              </div>
+              <div class="comment">
+                <span class="who"><strong>Sophie</strong> · 15 分钟前</span>
+                上一场就在，这次听完想发一篇长评。
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="screen-annotation">封面纤巧而非主角；书名大写斜体是全屏视觉锚点；时间用印刷体数字与小字单位组合——像音乐会票根。</p>
+    </div>
+
+    <!-- ===== Screen 3: Host Profile ===== -->
+    <div class="screen-study reveal d3">
+      <div class="screen-caption">
+        <span class="num">03</span>
+        <span class="title">主讲人 · Host</span>
+        <span class="tag">/host/:id</span>
+      </div>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="phone-statusbar">
+            <span class="time">8:47</span>
+            <span class="icons">•• ·)) ▮▮</span>
+          </div>
+          <div class="phone-body">
+            <div class="detail-back">
+              <span class="link">← 返回</span>
+              <span class="link">···</span>
+            </div>
+
+            <div class="host-hero">
+              <div class="ava-lg">张</div>
+              <h2>张扬</h2>
+              <p class="bio">北大比较文学博士 · 拉美文学偏执狂 · 夜读者</p>
+            </div>
+
+            <div class="host-stats">
+              <div class="stat">
+                <div class="num">12<span class="suffix">场</span></div>
+                <div class="lbl">Sessions</div>
+              </div>
+              <div class="stat">
+                <div class="num"><span class="star">★</span>4.6</div>
+                <div class="lbl">Avg Rating</div>
+              </div>
+              <div class="stat">
+                <div class="num">228</div>
+                <div class="lbl">Followers</div>
+              </div>
+            </div>
+
+            <div class="host-follow">+ 关注</div>
+
+            <div class="host-section-head">
+              <h3>即将举办</h3>
+              <span class="count">2 场</span>
+            </div>
+
+            <div class="s-card">
+              <div class="cover c1"></div>
+              <div class="meta">
+                <div class="book">百年孤独</div>
+                <div class="topic">魔幻之下，时间如何坍缩</div>
+                <div class="line">
+                  <span>今晚 20:00</span><span class="dot"></span><span>60 MIN</span>
+                </div>
+              </div>
+            </div>
+            <div class="s-card">
+              <div class="cover c3"></div>
+              <div class="meta">
+                <div class="book">佩德罗 · 巴拉莫</div>
+                <div class="topic">一座鬼镇如何改写文学地图</div>
+                <div class="line">
+                  <span>5/15 20:00</span><span class="dot"></span><span>75 MIN</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="host-section-head">
+              <h3>已结束</h3>
+              <span class="count">10 场</span>
+            </div>
+
+            <div class="s-card">
+              <div class="cover c4"></div>
+              <div class="meta">
+                <div class="book">霍乱时期的爱情</div>
+                <div class="topic">老年之爱与等待的伦理</div>
+                <div class="line">
+                  <span>4/22</span><span class="dot"></span><span>★ 4.7</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="screen-annotation">头像以陶土到深紫的渐变承载个性；评分以一颗陶土星陪衬，数字用斜体衬线避免仪表盘感；关注按钮描边，克制如一次点头。</p>
+    </div>
+
+    <!-- ===== Screen 4: Publish ===== -->
+    <div class="screen-study reveal d4">
+      <div class="screen-caption">
+        <span class="num">04</span>
+        <span class="title">发布场次 · Publish</span>
+        <span class="tag">/publish</span>
+      </div>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="phone-statusbar">
+            <span class="time">8:47</span>
+            <span class="icons">•• ·)) ▮▮</span>
+          </div>
+          <div class="phone-body">
+            <div class="pub-head">
+              <h1>新建场次</h1>
+              <span class="close">关闭</span>
+            </div>
+
+            <div class="pub-uploader">
+              <div class="plus">+</div>
+              <div class="txt">添加书封面</div>
+            </div>
+
+            <div class="pub-field">
+              <div class="label"><span>书名</span><span class="req">· 必填</span></div>
+              <div class="input">百年孤独</div>
+            </div>
+
+            <div class="pub-field">
+              <div class="label"><span>主题 / 分享要点</span><span class="req">· 必填</span></div>
+              <div class="input">魔幻之下，时间如何坍缩</div>
+            </div>
+
+            <div class="pub-field placeholder">
+              <div class="label"><span>简介</span><span>可选</span></div>
+              <div class="input small">写点什么让听众提前进入语境……</div>
+            </div>
+
+            <div class="pub-field">
+              <div class="label"><span>分类</span></div>
+              <div class="pub-cats">
+                <span class="pub-cat on">小说</span>
+                <span class="pub-cat">社科</span>
+                <span class="pub-cat">商业</span>
+                <span class="pub-cat">技术</span>
+                <span class="pub-cat">人文</span>
+                <span class="pub-cat">诗歌</span>
+                <span class="pub-cat">科普</span>
+              </div>
+            </div>
+
+            <div class="pub-time-row">
+              <div class="pub-field">
+                <div class="label"><span>开始时间</span></div>
+                <div class="input small">5月8日 20:00</div>
+              </div>
+              <div class="pub-field">
+                <div class="label"><span>时长</span></div>
+                <div class="input small">60 分钟</div>
+              </div>
+            </div>
+
+            <div class="pub-field">
+              <div class="label"><span>外部会议链接</span><span class="req">· 必填</span></div>
+              <div class="input small">https://meeting.tencent.com/dm/…</div>
+            </div>
+
+            <div class="pub-cta">发布 · Publish</div>
+          </div>
+        </div>
+      </div>
+      <p class="screen-annotation">输入用下划线而非边框——像在填写一张稿纸。封面区域用轻微斜纹底表示"待填"。必填项用陶土小字提示，不红色警告。</p>
+    </div>
+
+    <!-- ===== Screen 5: Login ===== -->
+    <div class="screen-study reveal d4">
+      <div class="screen-caption">
+        <span class="num">05</span>
+        <span class="title">登录 · Welcome</span>
+        <span class="tag">/login</span>
+      </div>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="phone-statusbar">
+            <span class="time">8:47</span>
+            <span class="icons">•• ·)) ▮▮</span>
+          </div>
+          <div class="phone-body">
+            <div class="login-wrap">
+              <div>
+                <div class="login-hero">
+                  <div class="kicker">Mighty Rabbit · No.01</div>
+                  <h1>欢迎来到<br>线上<em>读书沙龙</em></h1>
+                  <p class="tag">一个由主讲人发起、任何人都能加入的读书场次平台。使用手机号，30 秒进入。</p>
+                </div>
+
+                <div class="login-form">
+                  <div class="login-phone">
+                    <span class="code">+86</span>
+                    <span class="num placeholder">138 0000 0000</span>
+                  </div>
+                  <div class="login-cta">获取验证码</div>
+
+                  <div class="login-divider">
+                    <hr><span>or</span><hr>
+                  </div>
+
+                  <div class="login-oauth">
+                    <div class="btn"><span class="ico"></span> 使用 Apple 登录</div>
+                    <div class="btn"><span class="ico">G</span> 使用 Google 登录</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="login-legal">
+                点击登录，即表示你同意<a href="#">用户协议</a>与<a href="#">隐私政策</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="screen-annotation">首屏没有插画，只有一句承诺——字重与留白完成了仪式感。手机号输入用下划线；陶土主 CTA 唯一醒目；Apple / Google 弱化为备选。</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= COLOPHON ================= -->
+<footer class="colophon">
+  <div class="mark">MR</div>
+  <p>Mighty Rabbit · Design Studies · Issue №&nbsp;01</p>
+  <p>本期包含：设计原则 6 条 · 主色 6 款 · 字型 3 支 · 关键屏 5 面。</p>
+  <p>下一期将展开：暗色模式 · 动效曲线 · 无障碍实践 · 空错态全景。</p>
+  <p class="meta">2026 · MAY · 08 · FRIDAY · MMXXVI · CLAUDE × PRODUCT DESIGN</p>
+</footer>
+
+</div>
+
+<script>
+// Stagger-in on intersection for later sections
+const io = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      e.target.classList.add('reveal');
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.08 });
+document.querySelectorAll('.principle, .swatch, .type-specimen').forEach((el, i) => {
+  el.style.animationDelay = `${Math.min(i * 40, 400)}ms`;
+  io.observe(el);
+});
+</script>
+
+</body>
+</html>
