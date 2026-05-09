@@ -201,18 +201,9 @@ class _PublishSessionPageState extends ConsumerState<PublishSessionPage> {
       body: Form(
         key: _form,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
           children: [
-            _Masthead(isEdit: _isEdit),
-            const SizedBox(height: 28),
-
-            // ───── I. 选书 ─────
-            const _SectionRule(
-              numeral: 'I',
-              title: '选书',
-              kicker: 'THE BOOK',
-            ),
-            const SizedBox(height: 20),
+            // ── 书籍 ──
             IntrinsicHeight(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -221,14 +212,16 @@ class _PublishSessionPageState extends ConsumerState<PublishSessionPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        const _Kicker('书籍'),
+                        const SizedBox(height: 6),
                         _HeroInput(
                           controller: _bookTitle,
-                          hint: '《书名》',
+                          hint: '书名',
                           validator: (v) => (v == null || v.trim().isEmpty)
                               ? '请填写书名'
                               : null,
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 12),
                         Align(
                           alignment: Alignment.centerLeft,
                           child: _SearchBookButton(onTap: _openBookSearch),
@@ -245,65 +238,46 @@ class _PublishSessionPageState extends ConsumerState<PublishSessionPage> {
                 ],
               ),
             ),
-            const SizedBox(height: 24),
-            const _FieldCaption('简介 · BLURB'),
-            const SizedBox(height: 6),
+            const SizedBox(height: 18),
             _UnderlineInput(
               controller: _desc,
-              hint: '这本书的精彩之处，或你要讲的切入点……',
+              hint: '简介（可选）',
               maxLength: 500,
-              maxLines: 5,
+              maxLines: 4,
             ),
-            const SizedBox(height: 36),
 
-            // ───── II. 场次 ─────
-            const _SectionRule(
-              numeral: 'II',
-              title: '场次',
-              kicker: 'THE SESSION',
-            ),
-            const SizedBox(height: 20),
-            const _FieldCaption('主题 · TOPIC'),
-            const SizedBox(height: 4),
-            _HeroInput(
+            const SizedBox(height: 36),
+            // ── 场次 ──
+            const _Kicker('场次'),
+            const SizedBox(height: 6),
+            _UnderlineInput(
               controller: _topic,
-              hint: '一句话说清你要讲什么',
+              hint: '主题，一句话说清你要讲什么',
+              maxLength: 80,
               validator: (v) =>
                   (v == null || v.trim().isEmpty) ? '请填写主题' : null,
             ),
-            const SizedBox(height: 24),
-            const _FieldCaption('分类 · CATEGORY'),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             CategoryPicker(
               value: _category,
               onChanged: (c) => setState(() => _category = c),
             ),
-            const SizedBox(height: 36),
 
-            // ───── III. 时间 ─────
-            const _SectionRule(
-              numeral: 'III',
-              title: '时间',
-              kicker: 'WHEN',
-            ),
-            const SizedBox(height: 20),
-            _DatelineDisplay(startAt: _startAt, onTap: _pickDateTime),
-            const SizedBox(height: 24),
-            const _FieldCaption('时长 · DURATION'),
+            const SizedBox(height: 36),
+            // ── 时间 ──
+            const _Kicker('时间'),
             const SizedBox(height: 10),
+            _DatelineDisplay(startAt: _startAt, onTap: _pickDateTime),
+            const SizedBox(height: 14),
             _DurationChips(
               value: _duration,
               onChanged: (v) => setState(() => _duration = v),
             ),
-            const SizedBox(height: 36),
 
-            // ───── IV. 会议室 ─────
-            const _SectionRule(
-              numeral: 'IV',
-              title: '会议室',
-              kicker: 'WHERE',
-            ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 36),
+            // ── 会议 ──
+            const _Kicker('会议链接'),
+            const SizedBox(height: 6),
             _UnderlineInput(
               controller: _url,
               hint: 'https://meeting.tencent.com/…',
@@ -311,24 +285,12 @@ class _PublishSessionPageState extends ConsumerState<PublishSessionPage> {
               validator: _validateUrl,
               maxLength: 300,
             ),
-            const SizedBox(height: 40),
 
-            // ───── CTA ─────
+            const SizedBox(height: 44),
             _SubmitCta(
-              label: _isEdit ? '保存修改' : '付梓 · PUBLISH',
+              label: _isEdit ? '保存修改' : '发布场次',
               loading: async.isLoading,
               onPressed: _submit,
-            ),
-            const SizedBox(height: 12),
-            Center(
-              child: Text(
-                _isEdit ? 'REV. ${DateTime.now().year}' : 'ISSUE №.${DateTime.now().millisecondsSinceEpoch % 1000}',
-                style: GoogleFonts.ibmPlexMono(
-                  fontSize: 10,
-                  letterSpacing: 2.4,
-                  color: AppColors.ink4,
-                ),
-              ),
             ),
           ],
         ),
@@ -337,107 +299,9 @@ class _PublishSessionPageState extends ConsumerState<PublishSessionPage> {
   }
 }
 
-/// Editorial title block at the top of the form.
-class _Masthead extends StatelessWidget {
-  const _Masthead({required this.isEdit});
-  final bool isEdit;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          isEdit ? '修订稿 · REVISING' : '投稿 · SUBMISSION',
-          style: GoogleFonts.ibmPlexMono(
-            fontSize: 10,
-            letterSpacing: 2.6,
-            color: AppColors.terracotta,
-          ),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          isEdit ? '编辑场次' : '开一场读书会',
-          style: GoogleFonts.fraunces(
-            fontSize: 34,
-            fontWeight: FontWeight.w500,
-            letterSpacing: -1,
-            height: 1.05,
-            color: AppColors.ink,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Container(width: 32, height: 1, color: AppColors.ink),
-        const SizedBox(height: 10),
-        Text(
-          '选一本书，定一个时间，留一个入口。',
-          style: GoogleFonts.newsreader(
-            fontSize: 14,
-            fontStyle: FontStyle.italic,
-            color: AppColors.ink2,
-            height: 1.5,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _SectionRule extends StatelessWidget {
-  const _SectionRule({
-    required this.numeral,
-    required this.title,
-    required this.kicker,
-  });
-
-  final String numeral;
-  final String title;
-  final String kicker;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Text(
-          numeral,
-          style: GoogleFonts.fraunces(
-            fontSize: 22,
-            fontWeight: FontWeight.w500,
-            fontStyle: FontStyle.italic,
-            color: AppColors.terracotta,
-          ),
-        ),
-        const SizedBox(width: 10),
-        Text(
-          title,
-          style: GoogleFonts.fraunces(
-            fontSize: 22,
-            fontWeight: FontWeight.w500,
-            color: AppColors.ink,
-            letterSpacing: -0.5,
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Container(height: 1, color: AppColors.rule),
-        ),
-        const SizedBox(width: 12),
-        Text(
-          kicker,
-          style: GoogleFonts.ibmPlexMono(
-            fontSize: 10,
-            letterSpacing: 2,
-            color: AppColors.ink3,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _FieldCaption extends StatelessWidget {
-  const _FieldCaption(this.text);
+/// Small all-caps mono label used before each field group.
+class _Kicker extends StatelessWidget {
+  const _Kicker(this.text);
   final String text;
 
   @override
@@ -446,14 +310,14 @@ class _FieldCaption extends StatelessWidget {
       text,
       style: GoogleFonts.ibmPlexMono(
         fontSize: 10,
-        letterSpacing: 2,
+        letterSpacing: 2.2,
         color: AppColors.ink3,
       ),
     );
   }
 }
 
-/// Large serif underlined input used for book title + topic (hero fields).
+/// Large serif underlined input used for book title (hero field).
 class _HeroInput extends StatelessWidget {
   const _HeroInput({
     required this.controller,
@@ -547,7 +411,6 @@ class _DatelineDisplay extends StatelessWidget {
                     '轻触选择日期与时间',
                     style: GoogleFonts.newsreader(
                       fontSize: 15,
-                      fontStyle: FontStyle.italic,
                       color: AppColors.ink3,
                     ),
                   ),
@@ -591,7 +454,6 @@ class _DatelineDisplay extends StatelessWidget {
                     _fmtTime(startAt!),
                     style: GoogleFonts.fraunces(
                       fontSize: 26,
-                      fontStyle: FontStyle.italic,
                       fontWeight: FontWeight.w400,
                       color: AppColors.terracotta,
                       letterSpacing: 1,
@@ -696,7 +558,7 @@ class _DurationChips extends StatelessWidget {
           label,
           style: GoogleFonts.fraunces(
             fontSize: 14,
-            fontStyle: FontStyle.italic,
+            fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
             color: selected ? AppColors.cream : AppColors.ink2,
           ),
         ),
