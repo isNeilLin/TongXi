@@ -448,7 +448,7 @@ class _DatelineDisplay extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${startAt!.year} · ${startAt!.month} · ${startAt!.day}',
+                          '${startAt!.year} · ${startAt!.month.toString().padLeft(2, '0')} · ${startAt!.day.toString().padLeft(2, '0')}',
                           style: GoogleFonts.fraunces(
                             fontSize: 20,
                             fontWeight: FontWeight.w500,
