@@ -9,17 +9,19 @@ import 'package:tong_xi/features/session/data/session_model.dart';
 import 'package:tong_xi/features/session/presentation/widgets/category_chip.dart';
 import 'package:tong_xi/features/session/presentation/widgets/session_card.dart';
 
-enum _Bucket { today, tomorrow, thisWeek }
+enum _Bucket { today, tomorrow, thisWeek, thisMonth }
 
 _Bucket _bucketOf(DateTime startAt) {
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
   final tomorrow = today.add(const Duration(days: 1));
   final dayAfterTomorrow = today.add(const Duration(days: 2));
+  final endOfWeek = today.add(const Duration(days: 7));
   final local = startAt.toLocal();
   if (local.isBefore(tomorrow)) return _Bucket.today;
   if (local.isBefore(dayAfterTomorrow)) return _Bucket.tomorrow;
-  return _Bucket.thisWeek;
+  if (local.isBefore(endOfWeek)) return _Bucket.thisWeek;
+  return _Bucket.thisMonth;
 }
 
 class DiscoverPage extends ConsumerWidget {
@@ -53,7 +55,8 @@ class DiscoverPage extends ConsumerWidget {
   Widget _body(BuildContext context, List<Session> list) {
     final grouped = <_Bucket, List<Session>>{};
     for (final s in list) {
-      grouped.putIfAbsent(_bucketOf(s.startAt), () => []).add(s);
+      final when = s.nextOccurrence() ?? s.startAt;
+      grouped.putIfAbsent(_bucketOf(when), () => []).add(s);
     }
 
     return ListView(
@@ -66,7 +69,7 @@ class DiscoverPage extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(vertical: 72),
             child: Center(
               child: Text(
-                '近 7 天暂无场次，请稍后再来',
+                '近一个月暂无场次，请稍后再来',
                 style: GoogleFonts.newsreader(
                   fontSize: 14,
                   color: AppColors.ink3,
@@ -77,6 +80,7 @@ class DiscoverPage extends ConsumerWidget {
         ..._section(context, '今天', grouped[_Bucket.today] ?? []),
         ..._section(context, '明天', grouped[_Bucket.tomorrow] ?? []),
         ..._section(context, '本周', grouped[_Bucket.thisWeek] ?? []),
+        ..._section(context, '本月', grouped[_Bucket.thisMonth] ?? []),
       ],
     );
   }

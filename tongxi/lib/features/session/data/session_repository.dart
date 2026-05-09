@@ -66,7 +66,7 @@ class SessionRepository {
   }
 
   Future<List<Session>> listUpcoming({
-    Duration window = const Duration(days: 7),
+    Duration window = const Duration(days: 30),
   }) async {
     final now = DateTime.now().toUtc();
     final rows = await supabase
