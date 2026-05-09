@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:tong_xi/features/auth/application/auth_controller.dart';
 import 'package:tong_xi/features/auth/application/auth_state_provider.dart';
 import 'package:tong_xi/features/profile/data/profile_repository.dart';
+import 'package:tong_xi/features/profile/presentation/widgets/followed_hosts_strip.dart';
+import 'package:tong_xi/features/profile/presentation/widgets/my_sessions_section.dart';
 
 class MyProfilePage extends ConsumerWidget {
   const MyProfilePage({super.key});
@@ -61,6 +63,16 @@ class MyProfilePage extends ConsumerWidget {
             const SizedBox(height: 8),
             if (u.bio != null)
               Center(child: Text(u.bio!, style: Theme.of(context).textTheme.bodyMedium)),
+            const SizedBox(height: 24),
+            const Divider(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              child: Text('我关注的', style: Theme.of(context).textTheme.titleMedium),
+            ),
+            const FollowedHostsStrip(),
+            const Divider(),
+            const MySessionsSection(),
+            const SizedBox(height: 32),
           ],
         ),
       ),
