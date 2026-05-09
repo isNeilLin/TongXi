@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tong_xi/features/auth/application/auth_state_provider.dart';
-import 'package:tong_xi/features/follow/application/follow_controller.dart';
 import 'package:tong_xi/features/follow/application/follow_providers.dart';
 import 'package:tong_xi/features/follow/data/follow_repository.dart';
 import 'package:tong_xi/features/follow/presentation/widgets/follow_button.dart';
