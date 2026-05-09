@@ -1,0 +1,330 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:tong_xi/config/theme.dart';
+import 'package:tong_xi/features/auth/application/auth_state_provider.dart';
+import 'package:tong_xi/features/profile/data/profile_repository.dart';
+import 'package:tong_xi/features/session/application/session_providers.dart';
+import 'package:tong_xi/features/session/data/session_model.dart';
+import 'package:tong_xi/features/session/data/session_repository.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+class SessionDetailPage extends ConsumerWidget {
+  const SessionDetailPage({required this.sessionId, super.key});
+
+  final String sessionId;
+
+  bool _canEnter(Session s) {
+    final now = DateTime.now();
+    final open = s.startAt.subtract(const Duration(minutes: 15));
+    final close = s.endAt;
+    return now.isAfter(open) &&
+        now.isBefore(close) &&
+        s.status != SessionStatus.cancelled;
+  }
+
+  Future<void> _enter(BuildContext context, Session s) async {
+    if (s.externalUrl == null) return;
+    final uri = Uri.parse(s.externalUrl!);
+    final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!ok && context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('无法打开会议链接')));
+    }
+  }
+
+  Future<void> _cancel(
+      BuildContext context, WidgetRef ref, Session s) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('取消场次？'),
+        content: const Text('已预约的听众会看到取消通知。此操作不可撤销。'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('再想想')),
+          FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('确认取消')),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await ref.read(sessionRepositoryProvider).cancel(s.id);
+    ref.invalidate(sessionByIdProvider(s.id));
+    ref.invalidate(upcomingSessionsProvider);
+    if (context.mounted) context.pop();
+  }
+
+  String _fmtDateTime(DateTime t) {
+    final local = t.toLocal();
+    final y = local.year;
+    final mo = local.month.toString().padLeft(2, '0');
+    final d = local.day.toString().padLeft(2, '0');
+    final h = local.hour.toString().padLeft(2, '0');
+    final m = local.minute.toString().padLeft(2, '0');
+    return '$y-$mo-$d  $h:$m';
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(sessionByIdProvider(sessionId));
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          '场次',
+          style: GoogleFonts.fraunces(
+            fontSize: 18,
+            fontWeight: FontWeight.w500,
+            color: AppColors.ink,
+          ),
+        ),
+      ),
+      body: async.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(child: Text('加载失败：$e')),
+        data: (s) {
+          if (s == null) return const Center(child: Text('场次不存在'));
+          final me = ref.watch(currentAuthUserProvider);
+          final isHost = me != null && me.id == s.hostId;
+          return _body(context, ref, s, isHost);
+        },
+      ),
+    );
+  }
+
+  Widget _body(BuildContext context, WidgetRef ref, Session s, bool isHost) {
+    final hostAsync = ref.watch(profileByIdProvider(s.hostId));
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+      children: [
+        if (s.bookCoverUrl != null)
+          Center(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: Image.network(s.bookCoverUrl!,
+                  height: 200, fit: BoxFit.cover),
+            ),
+          ),
+        const SizedBox(height: 20),
+        Text(
+          s.category.toUpperCase(),
+          style: GoogleFonts.ibmPlexMono(
+            fontSize: 10,
+            letterSpacing: 2,
+            color: AppColors.terracotta,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          s.bookTitle,
+          style: GoogleFonts.fraunces(
+            fontSize: 32,
+            fontWeight: FontWeight.w500,
+            color: AppColors.ink,
+            height: 1.15,
+            letterSpacing: -0.5,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Container(width: 32, height: 1, color: AppColors.ink),
+        const SizedBox(height: 12),
+        Text(
+          s.topic,
+          style: GoogleFonts.newsreader(
+            fontSize: 17,
+            color: AppColors.ink2,
+            height: 1.5,
+          ),
+        ),
+        if (s.description != null) ...[
+          const SizedBox(height: 16),
+          Text(
+            s.description!,
+            style: GoogleFonts.newsreader(
+              fontSize: 14,
+              color: AppColors.ink2,
+              height: 1.6,
+            ),
+          ),
+        ],
+        const SizedBox(height: 24),
+        _MetaRow(
+          icon: Icons.schedule,
+          label: _fmtDateTime(s.startAt),
+          sub: '时长 ${s.durationMin} 分钟',
+        ),
+        _MetaRow(
+          icon: Icons.person_outline,
+          label: hostAsync.valueOrNull?.nickname ?? '主讲人',
+          sub: '查看主讲人主页',
+          onTap: () => context.push('/host/${s.hostId}'),
+        ),
+        const SizedBox(height: 28),
+        if (s.status == SessionStatus.cancelled)
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AppColors.paper2,
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: AppColors.rule),
+            ),
+            child: Text(
+              '本场已取消',
+              style: GoogleFonts.newsreader(
+                fontSize: 14,
+                color: AppColors.ink3,
+              ),
+            ),
+          )
+        else
+          _PrimaryButton(
+            enabled: _canEnter(s),
+            label: _canEnter(s) ? '入场' : '开场前 15 分钟可进入',
+            onPressed: () => _enter(context, s),
+          ),
+        if (isHost && s.status == SessionStatus.scheduled) ...[
+          const SizedBox(height: 16),
+          _SecondaryButton(
+            label: '编辑场次',
+            onPressed: () => context.push('/publish/${s.id}'),
+          ),
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: () => _cancel(context, ref, s),
+            child: Text(
+              '取消场次',
+              style: GoogleFonts.newsreader(
+                fontSize: 13,
+                color: AppColors.terracottaDark,
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _MetaRow extends StatelessWidget {
+  const _MetaRow({
+    required this.icon,
+    required this.label,
+    required this.sub,
+    this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final String sub;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          children: [
+            Icon(icon, size: 18, color: AppColors.ink3),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: GoogleFonts.newsreader(
+                      fontSize: 15,
+                      color: AppColors.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    sub,
+                    style: GoogleFonts.newsreader(
+                      fontSize: 12,
+                      color: AppColors.ink3,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (onTap != null)
+              const Icon(Icons.chevron_right, color: AppColors.ink4),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PrimaryButton extends StatelessWidget {
+  const _PrimaryButton({
+    required this.enabled,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final bool enabled;
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: enabled ? AppColors.terracotta : AppColors.paper2,
+      borderRadius: BorderRadius.circular(999),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(999),
+        onTap: enabled ? onPressed : null,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            style: GoogleFonts.fraunces(
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+              color: enabled ? AppColors.cream : AppColors.ink3,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SecondaryButton extends StatelessWidget {
+  const _SecondaryButton({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.paper,
+      borderRadius: BorderRadius.circular(999),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(999),
+        onTap: onPressed,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: AppColors.rule),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            style: GoogleFonts.newsreader(fontSize: 14, color: AppColors.ink),
+          ),
+        ),
+      ),
+    );
+  }
+}
