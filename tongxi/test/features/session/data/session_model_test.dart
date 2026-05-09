@@ -16,6 +16,7 @@ void main() {
       'category': '小说',
       'status': 'scheduled',
       'session_type': 'external',
+      'recurrence': 'weekly',
       'price': '0',
       'currency': 'CNY',
       'created_at': '2026-05-20T12:00:00Z',
@@ -30,6 +31,12 @@ void main() {
       expect(s.type, SessionType.external);
       expect(s.startAt.toUtc().hour, 20);
       expect(s.durationMin, 60);
+      expect(s.recurrence, SessionRecurrence.weekly);
+    });
+
+    test('fromMap defaults recurrence to none if missing', () {
+      final m = Map<String, dynamic>.from(sample)..remove('recurrence');
+      expect(Session.fromMap(m).recurrence, SessionRecurrence.none);
     });
 
     test('fromMap handles nullable fields', () {

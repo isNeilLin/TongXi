@@ -19,6 +19,7 @@ class PublishSessionController extends AsyncNotifier<void> {
     required int durationMin,
     required String externalUrl,
     required String category,
+    SessionRecurrence recurrence = SessionRecurrence.none,
   }) async {
     state = const AsyncLoading();
     final result = await AsyncValue.guard<Session>(() async {
@@ -35,6 +36,7 @@ class PublishSessionController extends AsyncNotifier<void> {
         durationMin: durationMin,
         externalUrl: externalUrl,
         category: category,
+        recurrence: recurrence,
       );
       if (coverFile != null) {
         final url = await repo.uploadCover(
@@ -66,6 +68,7 @@ class PublishSessionController extends AsyncNotifier<void> {
     required int durationMin,
     required String externalUrl,
     required String category,
+    SessionRecurrence recurrence = SessionRecurrence.none,
   }) async {
     state = const AsyncLoading();
     final result = await AsyncValue.guard<Session>(() async {
@@ -78,6 +81,7 @@ class PublishSessionController extends AsyncNotifier<void> {
         'duration_min': durationMin,
         'external_url': externalUrl,
         'category': category,
+        'recurrence': recurrence.name,
       };
       if (coverFile != null) {
         final url = await repo.uploadCover(

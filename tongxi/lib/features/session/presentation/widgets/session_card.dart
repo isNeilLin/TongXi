@@ -94,6 +94,25 @@ class SessionCard extends ConsumerWidget {
                             color: AppColors.ink3,
                           ),
                         ),
+                        if (session.recurrence != SessionRecurrence.none) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 5, vertical: 1),
+                            decoration: BoxDecoration(
+                              color: AppColors.terracotta,
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                            child: Text(
+                              session.recurrence.chineseLabel,
+                              style: GoogleFonts.ibmPlexMono(
+                                fontSize: 9,
+                                letterSpacing: 1,
+                                color: AppColors.cream,
+                              ),
+                            ),
+                          ),
+                        ],
                         const Spacer(),
                         Text(
                           hostAsync.valueOrNull?.nickname ?? '…',

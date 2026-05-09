@@ -9,6 +9,7 @@ import 'package:tong_xi/features/auth/application/auth_state_provider.dart';
 import 'package:tong_xi/features/session/application/publish_session_controller.dart';
 import 'package:tong_xi/features/session/application/session_providers.dart';
 import 'package:tong_xi/features/session/data/book_search_repository.dart';
+import 'package:tong_xi/features/session/data/session_model.dart';
 import 'package:tong_xi/features/session/presentation/widgets/category_picker.dart';
 
 class PublishSessionPage extends ConsumerStatefulWidget {
@@ -29,6 +30,7 @@ class _PublishSessionPageState extends ConsumerState<PublishSessionPage> {
   DateTime? _startAt;
   int _duration = 60;
   String? _category;
+  SessionRecurrence _recurrence = SessionRecurrence.none;
   File? _coverFile;
   String? _existingCoverUrl;
   bool _prefilled = false;
@@ -141,6 +143,7 @@ class _PublishSessionPageState extends ConsumerState<PublishSessionPage> {
             durationMin: _duration,
             externalUrl: _url.text.trim(),
             category: _category!,
+            recurrence: _recurrence,
           )
         : await ctrl.createSession(
             hostId: me.id,
@@ -154,6 +157,7 @@ class _PublishSessionPageState extends ConsumerState<PublishSessionPage> {
             durationMin: _duration,
             externalUrl: _url.text.trim(),
             category: _category!,
+            recurrence: _recurrence,
           );
 
     if (!mounted) return;
@@ -182,6 +186,7 @@ class _PublishSessionPageState extends ConsumerState<PublishSessionPage> {
         _startAt = s.startAt;
         _duration = s.durationMin;
         _category = s.category;
+        _recurrence = s.recurrence;
         _existingCoverUrl = s.bookCoverUrl;
         _prefilled = true;
       }
@@ -204,32 +209,38 @@ class _PublishSessionPageState extends ConsumerState<PublishSessionPage> {
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
           children: [
             // ── 书籍 ──
+            const _Kicker('书籍'),
+            const SizedBox(height: 6),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: _HeroInput(
+                    controller: _bookTitle,
+                    hint: '书名',
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? '请填写书名'
+                        : null,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                _SearchBookButton(onTap: _openBookSearch),
+              ],
+            ),
+            const SizedBox(height: 18),
             IntrinsicHeight(
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const _Kicker('书籍'),
-                        const SizedBox(height: 6),
-                        _HeroInput(
-                          controller: _bookTitle,
-                          hint: '书名',
-                          validator: (v) => (v == null || v.trim().isEmpty)
-                              ? '请填写书名'
-                              : null,
-                        ),
-                        const SizedBox(height: 12),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: _SearchBookButton(onTap: _openBookSearch),
-                        ),
-                      ],
+                    child: _UnderlineInput(
+                      controller: _desc,
+                      hint: '简介（可选）',
+                      maxLength: 500,
+                      maxLines: 5,
                     ),
                   ),
-                  const SizedBox(width: 16),
+                  const SizedBox(width: 14),
                   _CoverPicker(
                     coverFile: _coverFile,
                     existingUrl: _existingCoverUrl,
@@ -237,13 +248,6 @@ class _PublishSessionPageState extends ConsumerState<PublishSessionPage> {
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 18),
-            _UnderlineInput(
-              controller: _desc,
-              hint: '简介（可选）',
-              maxLength: 500,
-              maxLines: 4,
             ),
 
             const SizedBox(height: 36),
@@ -272,6 +276,11 @@ class _PublishSessionPageState extends ConsumerState<PublishSessionPage> {
             _DurationChips(
               value: _duration,
               onChanged: (v) => setState(() => _duration = v),
+            ),
+            const SizedBox(height: 14),
+            _RecurrenceChips(
+              value: _recurrence,
+              onChanged: (v) => setState(() => _recurrence = v),
             ),
 
             const SizedBox(height: 36),
@@ -993,6 +1002,46 @@ class _CoverPicker extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _RecurrenceChips extends StatelessWidget {
+  const _RecurrenceChips({required this.value, required this.onChanged});
+
+  final SessionRecurrence value;
+  final ValueChanged<SessionRecurrence> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: SessionRecurrence.values.map((r) {
+        final selected = r == value;
+        return InkWell(
+          onTap: () => onChanged(r),
+          borderRadius: BorderRadius.circular(999),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            decoration: BoxDecoration(
+              color: selected ? AppColors.terracotta : Colors.transparent,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(
+                color: selected ? AppColors.terracotta : AppColors.rule,
+              ),
+            ),
+            child: Text(
+              r.chineseLabel,
+              style: GoogleFonts.fraunces(
+                fontSize: 14,
+                fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
+                color: selected ? AppColors.cream : AppColors.ink2,
+              ),
+            ),
+          ),
+        );
+      }).toList(),
     );
   }
 }

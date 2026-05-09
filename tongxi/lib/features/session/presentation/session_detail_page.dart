@@ -127,13 +127,36 @@ class SessionDetailPage extends ConsumerWidget {
             ),
           ),
         const SizedBox(height: 20),
-        Text(
-          s.category.toUpperCase(),
-          style: GoogleFonts.ibmPlexMono(
-            fontSize: 10,
-            letterSpacing: 2,
-            color: AppColors.terracotta,
-          ),
+        Row(
+          children: [
+            Text(
+              s.category.toUpperCase(),
+              style: GoogleFonts.ibmPlexMono(
+                fontSize: 10,
+                letterSpacing: 2,
+                color: AppColors.terracotta,
+              ),
+            ),
+            if (s.recurrence != SessionRecurrence.none) ...[
+              const SizedBox(width: 10),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: AppColors.terracotta,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+                child: Text(
+                  s.recurrence.chineseLabel,
+                  style: GoogleFonts.ibmPlexMono(
+                    fontSize: 9,
+                    letterSpacing: 1.5,
+                    color: AppColors.cream,
+                  ),
+                ),
+              ),
+            ],
+          ],
         ),
         const SizedBox(height: 8),
         Text(

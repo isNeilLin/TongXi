@@ -20,6 +20,7 @@ void main() {
       category: '小说',
       status: SessionStatus.scheduled,
       type: SessionType.external,
+      recurrence: SessionRecurrence.none,
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
     );
