@@ -201,24 +201,16 @@ class _PublishSessionPageState extends ConsumerState<PublishSessionPage> {
       body: Form(
         key: _form,
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
           children: [
-            const _Label('书名'),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Expanded(
-                  child: _UnderlineInput(
-                    controller: _bookTitle,
-                    hint: '点右侧 🔍 搜索书目',
-                    maxLength: 80,
-                    validator: (v) =>
-                        (v == null || v.trim().isEmpty) ? '请填写书名' : null,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                _SearchBookButton(onTap: _openBookSearch),
-              ],
+            _Masthead(isEdit: _isEdit),
+            const SizedBox(height: 28),
+
+            // ───── I. 选书 ─────
+            const _SectionRule(
+              numeral: 'I',
+              title: '选书',
+              kicker: 'THE BOOK',
             ),
             const SizedBox(height: 20),
             IntrinsicHeight(
@@ -229,17 +221,22 @@ class _PublishSessionPageState extends ConsumerState<PublishSessionPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const _Label('简介（可选）'),
-                        _UnderlineInput(
-                          controller: _desc,
-                          hint: '展开介绍，支持简单 Markdown',
-                          maxLength: 500,
-                          maxLines: 5,
+                        _HeroInput(
+                          controller: _bookTitle,
+                          hint: '《书名》',
+                          validator: (v) => (v == null || v.trim().isEmpty)
+                              ? '请填写书名'
+                              : null,
+                        ),
+                        const SizedBox(height: 14),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: _SearchBookButton(onTap: _openBookSearch),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: 16),
                   _CoverPicker(
                     coverFile: _coverFile,
                     existingUrl: _existingCoverUrl,
@@ -249,113 +246,87 @@ class _PublishSessionPageState extends ConsumerState<PublishSessionPage> {
               ),
             ),
             const SizedBox(height: 24),
-            const _Label('主题 / 分享要点'),
+            const _FieldCaption('简介 · BLURB'),
+            const SizedBox(height: 6),
             _UnderlineInput(
+              controller: _desc,
+              hint: '这本书的精彩之处，或你要讲的切入点……',
+              maxLength: 500,
+              maxLines: 5,
+            ),
+            const SizedBox(height: 36),
+
+            // ───── II. 场次 ─────
+            const _SectionRule(
+              numeral: 'II',
+              title: '场次',
+              kicker: 'THE SESSION',
+            ),
+            const SizedBox(height: 20),
+            const _FieldCaption('主题 · TOPIC'),
+            const SizedBox(height: 4),
+            _HeroInput(
               controller: _topic,
               hint: '一句话说清你要讲什么',
-              maxLength: 80,
               validator: (v) =>
                   (v == null || v.trim().isEmpty) ? '请填写主题' : null,
             ),
             const SizedBox(height: 24),
-            const _Label('开始时间'),
-            const SizedBox(height: 4),
-            InkWell(
-              onTap: _pickDateTime,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                child: Row(
-                  children: [
-                    const Icon(Icons.schedule,
-                        size: 18, color: AppColors.ink3),
-                    const SizedBox(width: 10),
-                    Text(
-                      _startAt == null
-                          ? '选择日期与时间'
-                          : _startAt!.toString().substring(0, 16),
-                      style: GoogleFonts.fraunces(
-                        fontSize: 16,
-                        color: AppColors.ink,
-                      ),
-                    ),
-                    const Spacer(),
-                    const Icon(Icons.chevron_right, color: AppColors.ink4),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            const _Label('时长（分钟）'),
-            Row(
-              children: [
-                Expanded(
-                  child: Slider(
-                    value: _duration.toDouble(),
-                    min: 15,
-                    max: 240,
-                    divisions: (240 - 15) ~/ 15,
-                    activeColor: AppColors.terracotta,
-                    label: '$_duration 分钟',
-                    onChanged: (v) =>
-                        setState(() => _duration = v.round()),
-                  ),
-                ),
-                SizedBox(
-                  width: 56,
-                  child: Text(
-                    '$_duration',
-                    textAlign: TextAlign.right,
-                    style: GoogleFonts.fraunces(
-                      fontSize: 16,
-                      color: AppColors.ink,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            const _Label('外部会议链接'),
-            _UnderlineInput(
-              controller: _url,
-              hint: 'https://meeting.tencent.com/...',
-              keyboardType: TextInputType.url,
-              validator: _validateUrl,
-            ),
-            const SizedBox(height: 28),
-            const _Label('分类'),
+            const _FieldCaption('分类 · CATEGORY'),
             const SizedBox(height: 12),
             CategoryPicker(
               value: _category,
               onChanged: (c) => setState(() => _category = c),
             ),
-            const SizedBox(height: 32),
-            Material(
-              color: AppColors.terracotta,
-              borderRadius: BorderRadius.circular(999),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(999),
-                onTap: async.isLoading ? null : _submit,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  alignment: Alignment.center,
-                  child: async.isLoading
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor:
-                                AlwaysStoppedAnimation(AppColors.cream),
-                          ),
-                        )
-                      : Text(
-                          _isEdit ? '保存修改' : '发布场次',
-                          style: GoogleFonts.fraunces(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.cream,
-                          ),
-                        ),
+            const SizedBox(height: 36),
+
+            // ───── III. 时间 ─────
+            const _SectionRule(
+              numeral: 'III',
+              title: '时间',
+              kicker: 'WHEN',
+            ),
+            const SizedBox(height: 20),
+            _DatelineDisplay(startAt: _startAt, onTap: _pickDateTime),
+            const SizedBox(height: 24),
+            const _FieldCaption('时长 · DURATION'),
+            const SizedBox(height: 10),
+            _DurationChips(
+              value: _duration,
+              onChanged: (v) => setState(() => _duration = v),
+            ),
+            const SizedBox(height: 36),
+
+            // ───── IV. 会议室 ─────
+            const _SectionRule(
+              numeral: 'IV',
+              title: '会议室',
+              kicker: 'WHERE',
+            ),
+            const SizedBox(height: 16),
+            _UnderlineInput(
+              controller: _url,
+              hint: 'https://meeting.tencent.com/…',
+              keyboardType: TextInputType.url,
+              validator: _validateUrl,
+              maxLength: 300,
+            ),
+            const SizedBox(height: 40),
+
+            // ───── CTA ─────
+            _SubmitCta(
+              label: _isEdit ? '保存修改' : '付梓 · PUBLISH',
+              loading: async.isLoading,
+              onPressed: _submit,
+            ),
+            const SizedBox(height: 12),
+            Center(
+              child: Text(
+                _isEdit ? 'REV. ${DateTime.now().year}' : 'ISSUE №.${DateTime.now().millisecondsSinceEpoch % 1000}',
+                style: GoogleFonts.ibmPlexMono(
+                  fontSize: 10,
+                  letterSpacing: 2.4,
+                  color: AppColors.ink4,
                 ),
               ),
             ),
@@ -366,20 +337,415 @@ class _PublishSessionPageState extends ConsumerState<PublishSessionPage> {
   }
 }
 
-class _Label extends StatelessWidget {
-  const _Label(this.text);
+/// Editorial title block at the top of the form.
+class _Masthead extends StatelessWidget {
+  const _Masthead({required this.isEdit});
+  final bool isEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          isEdit ? '修订稿 · REVISING' : '投稿 · SUBMISSION',
+          style: GoogleFonts.ibmPlexMono(
+            fontSize: 10,
+            letterSpacing: 2.6,
+            color: AppColors.terracotta,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          isEdit ? '编辑场次' : '开一场读书会',
+          style: GoogleFonts.fraunces(
+            fontSize: 34,
+            fontWeight: FontWeight.w500,
+            letterSpacing: -1,
+            height: 1.05,
+            color: AppColors.ink,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Container(width: 32, height: 1, color: AppColors.ink),
+        const SizedBox(height: 10),
+        Text(
+          '选一本书，定一个时间，留一个入口。',
+          style: GoogleFonts.newsreader(
+            fontSize: 14,
+            fontStyle: FontStyle.italic,
+            color: AppColors.ink2,
+            height: 1.5,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SectionRule extends StatelessWidget {
+  const _SectionRule({
+    required this.numeral,
+    required this.title,
+    required this.kicker,
+  });
+
+  final String numeral;
+  final String title;
+  final String kicker;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Text(
+          numeral,
+          style: GoogleFonts.fraunces(
+            fontSize: 22,
+            fontWeight: FontWeight.w500,
+            fontStyle: FontStyle.italic,
+            color: AppColors.terracotta,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Text(
+          title,
+          style: GoogleFonts.fraunces(
+            fontSize: 22,
+            fontWeight: FontWeight.w500,
+            color: AppColors.ink,
+            letterSpacing: -0.5,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Container(height: 1, color: AppColors.rule),
+        ),
+        const SizedBox(width: 12),
+        Text(
+          kicker,
+          style: GoogleFonts.ibmPlexMono(
+            fontSize: 10,
+            letterSpacing: 2,
+            color: AppColors.ink3,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _FieldCaption extends StatelessWidget {
+  const _FieldCaption(this.text);
   final String text;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 2),
-      child: Text(
-        text,
-        style: GoogleFonts.ibmPlexMono(
-          fontSize: 10,
-          letterSpacing: 2,
-          color: AppColors.ink3,
+    return Text(
+      text,
+      style: GoogleFonts.ibmPlexMono(
+        fontSize: 10,
+        letterSpacing: 2,
+        color: AppColors.ink3,
+      ),
+    );
+  }
+}
+
+/// Large serif underlined input used for book title + topic (hero fields).
+class _HeroInput extends StatelessWidget {
+  const _HeroInput({
+    required this.controller,
+    required this.hint,
+    this.validator,
+  });
+
+  final TextEditingController controller;
+  final String hint;
+  final String? Function(String?)? validator;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = GoogleFonts.fraunces(
+      fontSize: 22,
+      fontWeight: FontWeight.w500,
+      letterSpacing: -0.2,
+      color: AppColors.ink,
+    );
+    return Container(
+      padding: const EdgeInsets.only(top: 8, bottom: 8),
+      decoration: const BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: AppColors.ink, width: 1.5),
+        ),
+      ),
+      child: TextFormField(
+        controller: controller,
+        style: style,
+        cursorColor: AppColors.terracotta,
+        validator: validator,
+        decoration: InputDecoration(
+          isCollapsed: true,
+          counterText: '',
+          border: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          errorBorder: InputBorder.none,
+          focusedErrorBorder: InputBorder.none,
+          hintText: hint,
+          hintStyle: style.copyWith(
+            color: AppColors.ink4,
+            fontWeight: FontWeight.w300,
+          ),
+          contentPadding: EdgeInsets.zero,
+        ),
+      ),
+    );
+  }
+}
+
+/// Dramatic serif dateline à la magazine masthead.
+class _DatelineDisplay extends StatelessWidget {
+  const _DatelineDisplay({required this.startAt, required this.onTap});
+
+  final DateTime? startAt;
+  final VoidCallback onTap;
+
+  static const _cnMonths = [
+    '一月', '二月', '三月', '四月', '五月', '六月',
+    '七月', '八月', '九月', '十月', '十一月', '十二月'
+  ];
+  static const _cnWeekdays = ['星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日'];
+
+  String _fmtTime(DateTime dt) {
+    final h = dt.hour.toString().padLeft(2, '0');
+    final m = dt.minute.toString().padLeft(2, '0');
+    return '$h : $m';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final empty = startAt == null;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(6),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+        decoration: BoxDecoration(
+          color: AppColors.paper2,
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: AppColors.rule),
+        ),
+        child: empty
+            ? Row(
+                children: [
+                  const Icon(Icons.edit_calendar_outlined,
+                      size: 20, color: AppColors.ink3),
+                  const SizedBox(width: 12),
+                  Text(
+                    '轻触选择日期与时间',
+                    style: GoogleFonts.newsreader(
+                      fontSize: 15,
+                      fontStyle: FontStyle.italic,
+                      color: AppColors.ink3,
+                    ),
+                  ),
+                ],
+              )
+            : Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${startAt!.year} · ${_cnMonths[startAt!.month - 1]} · ${startAt!.day}',
+                          style: GoogleFonts.fraunces(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.ink,
+                            letterSpacing: -0.3,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          _cnWeekdays[startAt!.weekday - 1],
+                          style: GoogleFonts.ibmPlexMono(
+                            fontSize: 10,
+                            letterSpacing: 1.8,
+                            color: AppColors.ink3,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    width: 1,
+                    height: 36,
+                    margin: const EdgeInsets.symmetric(horizontal: 16),
+                    color: AppColors.rule,
+                  ),
+                  Text(
+                    _fmtTime(startAt!),
+                    style: GoogleFonts.fraunces(
+                      fontSize: 26,
+                      fontStyle: FontStyle.italic,
+                      fontWeight: FontWeight.w400,
+                      color: AppColors.terracotta,
+                      letterSpacing: 1,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.edit_outlined,
+                      size: 16, color: AppColors.ink4),
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+/// Pill row of curated duration presets + an "other" opener for custom values.
+class _DurationChips extends StatelessWidget {
+  const _DurationChips({required this.value, required this.onChanged});
+
+  final int value;
+  final ValueChanged<int> onChanged;
+
+  static const _presets = [30, 45, 60, 90, 120];
+
+  Future<void> _pickCustom(BuildContext context) async {
+    final controller = TextEditingController(text: value.toString());
+    final picked = await showDialog<int>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.paper,
+        title: Text('自定义时长', style: GoogleFonts.fraunces(fontSize: 18)),
+        content: TextField(
+          controller: controller,
+          keyboardType: TextInputType.number,
+          autofocus: true,
+          style: GoogleFonts.fraunces(fontSize: 22, color: AppColors.ink),
+          cursorColor: AppColors.terracotta,
+          decoration: const InputDecoration(
+            suffixText: '分钟',
+            border: UnderlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final v = int.tryParse(controller.text.trim());
+              if (v != null && v >= 15 && v <= 300) Navigator.pop(ctx, v);
+            },
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.terracotta,
+              foregroundColor: AppColors.cream,
+            ),
+            child: const Text('确认'),
+          ),
+        ],
+      ),
+    );
+    if (picked != null) onChanged(picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final chips = <Widget>[];
+    for (final m in _presets) {
+      chips.add(_chip(
+        label: '$m′',
+        selected: m == value,
+        onTap: () => onChanged(m),
+      ));
+    }
+    final isCustom = !_presets.contains(value);
+    chips.add(_chip(
+      label: isCustom ? '$value′' : '自定义…',
+      selected: isCustom,
+      onTap: () => _pickCustom(context),
+    ));
+    return Wrap(spacing: 8, runSpacing: 8, children: chips);
+  }
+
+  Widget _chip({
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(999),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.ink : Colors.transparent,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+            color: selected ? AppColors.ink : AppColors.rule,
+          ),
+        ),
+        child: Text(
+          label,
+          style: GoogleFonts.fraunces(
+            fontSize: 14,
+            fontStyle: FontStyle.italic,
+            color: selected ? AppColors.cream : AppColors.ink2,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SubmitCta extends StatelessWidget {
+  const _SubmitCta({
+    required this.label,
+    required this.loading,
+    required this.onPressed,
+  });
+
+  final String label;
+  final bool loading;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.terracotta,
+      borderRadius: BorderRadius.circular(999),
+      elevation: 0,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(999),
+        onTap: loading ? null : onPressed,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          alignment: Alignment.center,
+          child: loading
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    valueColor: AlwaysStoppedAnimation(AppColors.cream),
+                  ),
+                )
+              : Text(
+                  label,
+                  style: GoogleFonts.fraunces(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.cream,
+                    letterSpacing: 0.4,
+                  ),
+                ),
         ),
       ),
     );
