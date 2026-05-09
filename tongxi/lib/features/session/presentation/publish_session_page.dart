@@ -225,12 +225,6 @@ class _PublishSessionPageState extends ConsumerState<PublishSessionPage> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _CoverPicker(
-                    coverFile: _coverFile,
-                    existingUrl: _existingCoverUrl,
-                    onTap: _pickCover,
-                  ),
-                  const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -244,6 +238,12 @@ class _PublishSessionPageState extends ConsumerState<PublishSessionPage> {
                         ),
                       ],
                     ),
+                  ),
+                  const SizedBox(width: 14),
+                  _CoverPicker(
+                    coverFile: _coverFile,
+                    existingUrl: _existingCoverUrl,
+                    onTap: _pickCover,
                   ),
                 ],
               ),
