@@ -66,6 +66,33 @@ void main() {
       expect(s.bookTitle, '百年孤独');
     });
 
+    test('nextOccurrence: non-recurring returns startAt if future, else null', () {
+      final base = Session.fromMap({...sample, 'recurrence': 'none'});
+      final future = base.copyWith(startAt: DateTime.now().add(const Duration(hours: 1)));
+      expect(future.nextOccurrence(), isNotNull);
+      final past = base.copyWith(startAt: DateTime.now().subtract(const Duration(hours: 1)));
+      expect(past.nextOccurrence(), isNull);
+    });
+
+    test('nextOccurrence: weekly steps by 7 days', () {
+      final ref = DateTime(2026, 6, 1, 20); // Monday
+      final s = Session.fromMap({...sample, 'recurrence': 'weekly', 'start_at': '2026-05-18T20:00:00Z'});
+      final next = s.nextOccurrence(from: ref);
+      expect(next, isNotNull);
+      expect(next!.day, 1);
+      expect(next.month, 6);
+    });
+
+    test('nextOccurrence: respects recurrence_end', () {
+      final ref = DateTime(2027, 1, 1);
+      final s = Session.fromMap({
+        ...sample,
+        'recurrence': 'daily',
+        'recurrence_end': '2026-06-30',
+      });
+      expect(s.nextOccurrence(from: ref), isNull);
+    });
+
     test('status enum parses all values', () {
       for (final v in ['scheduled', 'live', 'ended', 'cancelled']) {
         expect(SessionStatus.values.byName(v).name, v);

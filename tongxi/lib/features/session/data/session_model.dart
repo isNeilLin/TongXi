@@ -74,6 +74,60 @@ class Session {
 
   DateTime get endAt => startAt.add(Duration(minutes: durationMin));
 
+  /// Next occurrence of this session at or after [from] (defaults to now).
+  /// Returns null if the series has ended (past `recurrence_end`) or for
+  /// non-recurring sessions whose [startAt] is already in the past.
+  DateTime? nextOccurrence({DateTime? from}) {
+    final cutoff = from ?? DateTime.now();
+    if (recurrence == SessionRecurrence.none) {
+      return startAt.isAfter(cutoff) ? startAt : null;
+    }
+    var candidate = startAt;
+    while (candidate.isBefore(cutoff)) {
+      candidate = _stepForward(candidate);
+      if (_pastRecurrenceEnd(candidate)) return null;
+    }
+    return _pastRecurrenceEnd(candidate) ? null : candidate;
+  }
+
+  bool _pastRecurrenceEnd(DateTime d) {
+    if (recurrenceEnd == null) return false;
+    final end = DateTime(
+        recurrenceEnd!.year, recurrenceEnd!.month, recurrenceEnd!.day);
+    final day = DateTime(d.year, d.month, d.day);
+    return day.isAfter(end);
+  }
+
+  DateTime _stepForward(DateTime d) {
+    switch (recurrence) {
+      case SessionRecurrence.none:
+        return d;
+      case SessionRecurrence.daily:
+        return d.add(const Duration(days: 1));
+      case SessionRecurrence.weekdays:
+        var next = d.add(const Duration(days: 1));
+        while (next.weekday == DateTime.saturday ||
+            next.weekday == DateTime.sunday) {
+          next = next.add(const Duration(days: 1));
+        }
+        return next;
+      case SessionRecurrence.weekly:
+        return d.add(const Duration(days: 7));
+      case SessionRecurrence.biweekly:
+        return d.add(const Duration(days: 14));
+      case SessionRecurrence.monthly:
+        var year = d.year;
+        var month = d.month + 1;
+        if (month > 12) {
+          month -= 12;
+          year += 1;
+        }
+        final daysInMonth = DateTime(year, month + 1, 0).day;
+        final day = d.day > daysInMonth ? daysInMonth : d.day;
+        return DateTime(year, month, day, d.hour, d.minute);
+    }
+  }
+
   Map<String, dynamic> toMap() => {
         'id': id,
         'host_id': hostId,

@@ -11,11 +11,11 @@ class SessionCard extends ConsumerWidget {
 
   final Session session;
 
-  String _fmtTime(DateTime t) {
+  String _fmtDateTime(DateTime t) {
     final local = t.toLocal();
     final h = local.hour.toString().padLeft(2, '0');
     final m = local.minute.toString().padLeft(2, '0');
-    return '$h:$m';
+    return '${local.month}月${local.day}日 · $h:$m';
   }
 
   @override
@@ -78,40 +78,37 @@ class SessionCard extends ConsumerWidget {
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        Text(
-                          _fmtTime(session.startAt),
-                          style: GoogleFonts.ibmPlexMono(
-                            fontSize: 11,
-                            color: AppColors.terracotta,
-                            letterSpacing: 1,
+                        Expanded(
+                          child: Text(
+                            _fmtDateTime(
+                                session.nextOccurrence() ?? session.startAt),
+                            style: GoogleFonts.ibmPlexMono(
+                              fontSize: 11,
+                              color: AppColors.terracotta,
+                              letterSpacing: 0.6,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          '· ${session.durationMin} 分钟',
+                          '${session.durationMin} 分钟',
                           style: GoogleFonts.newsreader(
                             fontSize: 12,
                             color: AppColors.ink3,
                           ),
                         ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        _CategoryTag(label: session.category),
                         if (session.recurrence != SessionRecurrence.none) ...[
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 5, vertical: 1),
-                            decoration: BoxDecoration(
-                              color: AppColors.terracotta,
-                              borderRadius: BorderRadius.circular(2),
-                            ),
-                            child: Text(
-                              session.recurrence.chineseLabel,
-                              style: GoogleFonts.ibmPlexMono(
-                                fontSize: 9,
-                                letterSpacing: 1,
-                                color: AppColors.cream,
-                              ),
-                            ),
-                          ),
+                          const SizedBox(width: 6),
+                          _RecurrenceTag(
+                              label: session.recurrence.chineseLabel),
                         ],
                         const Spacer(),
                         Text(
@@ -128,6 +125,54 @@ class SessionCard extends ConsumerWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CategoryTag extends StatelessWidget {
+  const _CategoryTag({required this.label});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: AppColors.paper2,
+        borderRadius: BorderRadius.circular(3),
+        border: Border.all(color: AppColors.rule, width: 0.5),
+      ),
+      child: Text(
+        label,
+        style: GoogleFonts.newsreader(
+          fontSize: 11,
+          color: AppColors.ink2,
+        ),
+      ),
+    );
+  }
+}
+
+class _RecurrenceTag extends StatelessWidget {
+  const _RecurrenceTag({required this.label});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: AppColors.terracotta,
+        borderRadius: BorderRadius.circular(3),
+      ),
+      child: Text(
+        label,
+        style: GoogleFonts.ibmPlexMono(
+          fontSize: 9,
+          letterSpacing: 1,
+          color: AppColors.cream,
         ),
       ),
     );
