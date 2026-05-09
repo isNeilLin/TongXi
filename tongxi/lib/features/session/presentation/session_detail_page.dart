@@ -182,8 +182,8 @@ class SessionDetailPage extends ConsumerWidget {
         ),
         if (s.description != null) ...[
           const SizedBox(height: 16),
-          Text(
-            s.description!,
+          _ExpandableText(
+            text: s.description!,
             style: GoogleFonts.newsreader(
               fontSize: 14,
               color: AppColors.ink2,
@@ -366,6 +366,71 @@ class _SecondaryButton extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Collapses long body text to [maxLines] with an ellipsis and a "展示更多"
+/// toggle. The toggle is only rendered when the text actually overflows.
+class _ExpandableText extends StatefulWidget {
+  const _ExpandableText({required this.text, required this.style});
+
+  static const int _collapsedLines = 6;
+
+  final String text;
+  final TextStyle style;
+
+  @override
+  State<_ExpandableText> createState() => _ExpandableTextState();
+}
+
+class _ExpandableTextState extends State<_ExpandableText> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final painter = TextPainter(
+          text: TextSpan(text: widget.text, style: widget.style),
+          maxLines: _ExpandableText._collapsedLines,
+          textDirection: TextDirection.ltr,
+        )..layout(maxWidth: constraints.maxWidth);
+        final overflows = painter.didExceedMaxLines;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              widget.text,
+              style: widget.style,
+              maxLines: _expanded ? null : _ExpandableText._collapsedLines,
+              overflow:
+                  _expanded ? TextOverflow.visible : TextOverflow.ellipsis,
+            ),
+            if (overflows)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: InkWell(
+                  onTap: () => setState(() => _expanded = !_expanded),
+                  borderRadius: BorderRadius.circular(4),
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(vertical: 2, horizontal: 2),
+                    child: Text(
+                      _expanded ? '收起' : '展示更多',
+                      style: GoogleFonts.ibmPlexMono(
+                        fontSize: 11,
+                        letterSpacing: 1.4,
+                        color: AppColors.terracotta,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }
