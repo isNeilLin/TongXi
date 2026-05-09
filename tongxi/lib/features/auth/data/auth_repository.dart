@@ -6,6 +6,8 @@ class AuthRepository {
   const AuthRepository();
 
   /// 发起 OTP。Supabase 会向手机号发送 6 位验证码。
+  /// 本地开发环境下 Supabase 的 send_sms hook 会把 OTP 写到 public.dev_otp_log
+  /// 表，OtpVerifyPage 会自动读取并填入。
   Future<void> sendOtp(String phone) async {
     await supabase.auth.signInWithOtp(phone: phone);
   }
