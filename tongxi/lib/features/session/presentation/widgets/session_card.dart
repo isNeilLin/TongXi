@@ -1,0 +1,116 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:tong_xi/config/theme.dart';
+import 'package:tong_xi/features/profile/data/profile_repository.dart';
+import 'package:tong_xi/features/session/data/session_model.dart';
+
+class SessionCard extends ConsumerWidget {
+  const SessionCard({required this.session, super.key});
+
+  final Session session;
+
+  String _fmtTime(DateTime t) {
+    final local = t.toLocal();
+    final h = local.hour.toString().padLeft(2, '0');
+    final m = local.minute.toString().padLeft(2, '0');
+    return '$h:$m';
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hostAsync = ref.watch(profileByIdProvider(session.hostId));
+    return Material(
+      color: AppColors.paper,
+      child: InkWell(
+        onTap: () => context.push('/session/${session.id}'),
+        child: Container(
+          margin: const EdgeInsets.symmetric(vertical: 4),
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          decoration: const BoxDecoration(
+            border: Border(
+              bottom: BorderSide(color: AppColors.rule, width: 0.5),
+            ),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: session.bookCoverUrl != null
+                    ? Image.network(session.bookCoverUrl!,
+                        width: 56, height: 78, fit: BoxFit.cover)
+                    : Container(
+                        width: 56,
+                        height: 78,
+                        color: AppColors.paper2,
+                        child: const Icon(Icons.menu_book_outlined,
+                            color: AppColors.ink4),
+                      ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      session.bookTitle,
+                      style: GoogleFonts.fraunces(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.ink,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      session.topic,
+                      style: GoogleFonts.newsreader(
+                        fontSize: 14,
+                        color: AppColors.ink2,
+                        height: 1.4,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Text(
+                          _fmtTime(session.startAt),
+                          style: GoogleFonts.ibmPlexMono(
+                            fontSize: 11,
+                            color: AppColors.terracotta,
+                            letterSpacing: 1,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          '· ${session.durationMin} 分钟',
+                          style: GoogleFonts.newsreader(
+                            fontSize: 12,
+                            color: AppColors.ink3,
+                          ),
+                        ),
+                        const Spacer(),
+                        Text(
+                          hostAsync.valueOrNull?.nickname ?? '…',
+                          style: GoogleFonts.newsreader(
+                            fontSize: 12,
+                            color: AppColors.ink3,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
