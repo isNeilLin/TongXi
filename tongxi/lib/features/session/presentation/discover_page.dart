@@ -90,9 +90,11 @@ class DiscoverPage extends ConsumerWidget {
         separatorBuilder: (_, __) => const SizedBox(width: 8),
         itemBuilder: (_, i) {
           final c = Categories.all[i];
-          return CategoryChip(
-            label: c,
-            onTap: () => context.push('/category/${Uri.encodeComponent(c)}'),
+          return Center(
+            child: CategoryChip(
+              label: c,
+              onTap: () => context.push('/category/${Uri.encodeComponent(c)}'),
+            ),
           );
         },
       ),
