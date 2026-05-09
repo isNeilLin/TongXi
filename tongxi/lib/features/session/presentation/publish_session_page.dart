@@ -203,79 +203,52 @@ class _PublishSessionPageState extends ConsumerState<PublishSessionPage> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            GestureDetector(
-              onTap: _pickCover,
-              child: Container(
-                height: 140,
-                decoration: BoxDecoration(
-                  color: AppColors.paper2,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: AppColors.rule,
-                    style: BorderStyle.solid,
+            const _Label('书名'),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: _UnderlineInput(
+                    controller: _bookTitle,
+                    hint: '点右侧 🔍 搜索书目',
+                    maxLength: 80,
+                    validator: (v) =>
+                        (v == null || v.trim().isEmpty) ? '请填写书名' : null,
                   ),
                 ),
-                child: _coverFile != null
-                    ? ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: Image.file(_coverFile!,
-                            fit: BoxFit.cover, width: double.infinity),
-                      )
-                    : _existingCoverUrl != null
-                        ? ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: Image.network(_existingCoverUrl!,
-                                fit: BoxFit.cover, width: double.infinity),
-                          )
-                        : Center(
-                            child: Text(
-                              '选择书封面（可选）',
-                              style: GoogleFonts.newsreader(
-                                fontSize: 14,
-                                color: AppColors.ink3,
-                              ),
-                            ),
-                          ),
-              ),
+                const SizedBox(width: 8),
+                _SearchBookButton(onTap: _openBookSearch),
+              ],
             ),
             const SizedBox(height: 20),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const _Label('书名'),
-                InkWell(
-                  onTap: _openBookSearch,
-                  borderRadius: BorderRadius.circular(4),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 4, vertical: 2),
-                    child: Row(
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _CoverPicker(
+                    coverFile: _coverFile,
+                    existingUrl: _existingCoverUrl,
+                    onTap: _pickCover,
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Icon(Icons.search,
-                            size: 14, color: AppColors.terracotta),
-                        const SizedBox(width: 4),
-                        Text(
-                          '搜索书籍',
-                          style: GoogleFonts.ibmPlexMono(
-                            fontSize: 10,
-                            letterSpacing: 1.4,
-                            color: AppColors.terracotta,
-                          ),
+                        const _Label('简介（可选）'),
+                        _UnderlineInput(
+                          controller: _desc,
+                          hint: '展开介绍，支持简单 Markdown',
+                          maxLength: 500,
+                          maxLines: 5,
                         ),
                       ],
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-            _UnderlineInput(
-              controller: _bookTitle,
-              hint: '书名',
-              maxLength: 80,
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? '请填写书名' : null,
-            ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
             const _Label('主题 / 分享要点'),
             _UnderlineInput(
               controller: _topic,
@@ -283,14 +256,6 @@ class _PublishSessionPageState extends ConsumerState<PublishSessionPage> {
               maxLength: 80,
               validator: (v) =>
                   (v == null || v.trim().isEmpty) ? '请填写主题' : null,
-            ),
-            const SizedBox(height: 20),
-            const _Label('简介（可选）'),
-            _UnderlineInput(
-              controller: _desc,
-              hint: '展开介绍，支持简单 Markdown',
-              maxLength: 500,
-              maxLines: 4,
             ),
             const SizedBox(height: 24),
             const _Label('开始时间'),
@@ -694,6 +659,111 @@ class _BookRow extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _SearchBookButton extends StatelessWidget {
+  const _SearchBookButton({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.terracotta,
+      borderRadius: BorderRadius.circular(999),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(999),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.search, size: 16, color: AppColors.cream),
+              const SizedBox(width: 6),
+              Text(
+                '搜索',
+                style: GoogleFonts.fraunces(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.cream,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CoverPicker extends StatelessWidget {
+  const _CoverPicker({
+    required this.coverFile,
+    required this.existingUrl,
+    required this.onTap,
+  });
+
+  final File? coverFile;
+  final String? existingUrl;
+  final VoidCallback onTap;
+
+  static const double _width = 96;
+  static const double _height = 144; // 2:3 portrait
+
+  @override
+  Widget build(BuildContext context) {
+    Widget body;
+    if (coverFile != null) {
+      body = Image.file(coverFile!, fit: BoxFit.cover);
+    } else if (existingUrl != null) {
+      body = Image.network(
+        existingUrl!,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _placeholder(),
+      );
+    } else {
+      body = _placeholder();
+    }
+    return GestureDetector(
+      onTap: onTap,
+      child: SizedBox(
+        width: _width,
+        height: _height,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: Container(
+            decoration: BoxDecoration(
+              color: AppColors.paper2,
+              border: Border.all(color: AppColors.rule),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: body,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _placeholder() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.add_photo_alternate_outlined,
+              size: 22, color: AppColors.ink4),
+          const SizedBox(height: 6),
+          Text(
+            '封面',
+            style: GoogleFonts.ibmPlexMono(
+              fontSize: 9,
+              letterSpacing: 1.5,
+              color: AppColors.ink4,
+            ),
+          ),
+        ],
       ),
     );
   }
