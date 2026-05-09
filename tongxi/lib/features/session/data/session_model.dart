@@ -74,6 +74,21 @@ class Session {
 
   DateTime get endAt => startAt.add(Duration(minutes: durationMin));
 
+  /// All occurrences of this session between [from] (inclusive) and [to]
+  /// (exclusive). For non-recurring sessions yields at most one value.
+  Iterable<DateTime> occurrencesBetween(DateTime from, DateTime to) sync* {
+    if (recurrence == SessionRecurrence.none) {
+      if (!startAt.isBefore(from) && startAt.isBefore(to)) yield startAt;
+      return;
+    }
+    var current = nextOccurrence(from: from);
+    while (current != null && current.isBefore(to)) {
+      yield current;
+      current =
+          nextOccurrence(from: current.add(const Duration(minutes: 1)));
+    }
+  }
+
   /// Next occurrence of this session at or after [from] (defaults to now).
   /// Returns null if the series has ended (past `recurrence_end`) or for
   /// non-recurring sessions whose [startAt] is already in the past.
