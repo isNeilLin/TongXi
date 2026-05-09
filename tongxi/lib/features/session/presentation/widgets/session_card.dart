@@ -138,7 +138,9 @@ class _CategoryTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      height: 20,
+      alignment: Alignment.center,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       decoration: BoxDecoration(
         color: AppColors.paper2,
         borderRadius: BorderRadius.circular(3),
@@ -146,9 +148,11 @@ class _CategoryTag extends StatelessWidget {
       ),
       child: Text(
         label,
+        textAlign: TextAlign.center,
         style: GoogleFonts.newsreader(
           fontSize: 11,
           color: AppColors.ink2,
+          height: 1.0,
         ),
       ),
     );
@@ -162,17 +166,21 @@ class _RecurrenceTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      height: 20,
+      alignment: Alignment.center,
+      padding: const EdgeInsets.symmetric(horizontal: 7),
       decoration: BoxDecoration(
         color: AppColors.terracotta,
         borderRadius: BorderRadius.circular(3),
       ),
       child: Text(
         label,
+        textAlign: TextAlign.center,
         style: GoogleFonts.ibmPlexMono(
           fontSize: 9,
           letterSpacing: 1,
           color: AppColors.cream,
+          height: 1.0,
         ),
       ),
     );
