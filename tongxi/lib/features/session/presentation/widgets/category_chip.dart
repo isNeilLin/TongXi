@@ -20,9 +20,7 @@ class CategoryChip extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(999),
       child: Container(
-        height: 30,
-        alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           color: selected ? AppColors.terracotta : AppColors.paper2,
           borderRadius: BorderRadius.circular(999),
@@ -32,7 +30,6 @@ class CategoryChip extends StatelessWidget {
         ),
         child: Text(
           label,
-          textAlign: TextAlign.center,
           style: GoogleFonts.newsreader(
             fontSize: 13,
             height: 1.0,
