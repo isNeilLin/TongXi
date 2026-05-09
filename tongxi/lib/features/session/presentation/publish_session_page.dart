@@ -8,6 +8,7 @@ import 'package:tong_xi/config/theme.dart';
 import 'package:tong_xi/features/auth/application/auth_state_provider.dart';
 import 'package:tong_xi/features/session/application/publish_session_controller.dart';
 import 'package:tong_xi/features/session/application/session_providers.dart';
+import 'package:tong_xi/features/session/data/book_search_repository.dart';
 import 'package:tong_xi/features/session/presentation/widgets/category_picker.dart';
 
 class PublishSessionPage extends ConsumerStatefulWidget {
@@ -81,6 +82,30 @@ class _PublishSessionPageState extends ConsumerState<PublishSessionPage> {
     return null;
   }
 
+  Future<void> _openBookSearch() async {
+    FocusScope.of(context).unfocus();
+    final picked = await showModalBottomSheet<BookResult>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.paper,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (_) => _BookSearchSheet(initialQuery: _bookTitle.text.trim()),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _bookTitle.text = picked.title;
+      if (picked.description != null && picked.description!.isNotEmpty) {
+        _desc.text = picked.description!;
+      }
+      if (picked.thumbnailUrl != null) {
+        _existingCoverUrl = picked.thumbnailUrl;
+        _coverFile = null;
+      }
+    });
+  }
+
   Future<void> _submit() async {
     if (!_form.currentState!.validate()) return;
     if (_startAt == null) {
@@ -108,6 +133,7 @@ class _PublishSessionPageState extends ConsumerState<PublishSessionPage> {
             hostId: me.id,
             bookTitle: _bookTitle.text.trim(),
             coverFile: _coverFile,
+            bookCoverUrl: _coverFile == null ? _existingCoverUrl : null,
             topic: _topic.text.trim(),
             description:
                 _desc.text.trim().isEmpty ? null : _desc.text.trim(),
@@ -120,6 +146,7 @@ class _PublishSessionPageState extends ConsumerState<PublishSessionPage> {
             hostId: me.id,
             bookTitle: _bookTitle.text.trim(),
             coverFile: _coverFile,
+            bookCoverUrl: _coverFile == null ? _existingCoverUrl : null,
             topic: _topic.text.trim(),
             description:
                 _desc.text.trim().isEmpty ? null : _desc.text.trim(),
@@ -212,7 +239,35 @@ class _PublishSessionPageState extends ConsumerState<PublishSessionPage> {
               ),
             ),
             const SizedBox(height: 20),
-            const _Label('书名'),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const _Label('书名'),
+                InkWell(
+                  onTap: _openBookSearch,
+                  borderRadius: BorderRadius.circular(4),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 4, vertical: 2),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.search,
+                            size: 14, color: AppColors.terracotta),
+                        const SizedBox(width: 4),
+                        Text(
+                          '搜索书籍',
+                          style: GoogleFonts.ibmPlexMono(
+                            fontSize: 10,
+                            letterSpacing: 1.4,
+                            color: AppColors.terracotta,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
             _UnderlineInput(
               controller: _bookTitle,
               hint: '书名',
@@ -413,6 +468,231 @@ class _UnderlineInput extends StatelessWidget {
           hintText: hint,
           hintStyle: style.copyWith(color: AppColors.ink4),
           contentPadding: EdgeInsets.zero,
+        ),
+      ),
+    );
+  }
+}
+
+class _BookSearchSheet extends ConsumerStatefulWidget {
+  const _BookSearchSheet({required this.initialQuery});
+  final String initialQuery;
+
+  @override
+  ConsumerState<_BookSearchSheet> createState() => _BookSearchSheetState();
+}
+
+class _BookSearchSheetState extends ConsumerState<_BookSearchSheet> {
+  late final TextEditingController _ctrl;
+  String _query = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = TextEditingController(text: widget.initialQuery);
+    _query = widget.initialQuery.trim();
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final insets = MediaQuery.of(context).viewInsets;
+    return Padding(
+      padding: EdgeInsets.only(bottom: insets.bottom),
+      child: FractionallySizedBox(
+        heightFactor: 0.85,
+        child: Column(
+          children: [
+            const SizedBox(height: 12),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColors.rule,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.only(top: 8, bottom: 6),
+                      decoration: const BoxDecoration(
+                        border: Border(
+                          bottom: BorderSide(
+                              color: AppColors.ink, width: 1.5),
+                        ),
+                      ),
+                      child: TextField(
+                        controller: _ctrl,
+                        autofocus: true,
+                        cursorColor: AppColors.terracotta,
+                        style: GoogleFonts.fraunces(
+                            fontSize: 17, color: AppColors.ink),
+                        decoration: InputDecoration(
+                          isCollapsed: true,
+                          border: InputBorder.none,
+                          hintText: '搜书名 / 作者',
+                          hintStyle: GoogleFonts.fraunces(
+                              fontSize: 17, color: AppColors.ink4),
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                        textInputAction: TextInputAction.search,
+                        onSubmitted: (v) =>
+                            setState(() => _query = v.trim()),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  TextButton(
+                    onPressed: () =>
+                        setState(() => _query = _ctrl.text.trim()),
+                    child: Text(
+                      '搜索',
+                      style: GoogleFonts.newsreader(
+                        fontSize: 14,
+                        color: AppColors.terracotta,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: _query.isEmpty
+                  ? Center(
+                      child: Text(
+                        '输入书名开始搜索（来源：Google Books）',
+                        style: GoogleFonts.newsreader(
+                            fontSize: 13, color: AppColors.ink3),
+                      ),
+                    )
+                  : _BookResults(query: _query),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BookResults extends ConsumerWidget {
+  const _BookResults({required this.query});
+  final String query;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(bookSearchProvider(query));
+    return async.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (e, _) => Padding(
+        padding: const EdgeInsets.all(24),
+        child: Center(
+          child: Text(
+            '搜索失败：$e\n\n如在中国大陆，Google Books 需要网络代理。',
+            textAlign: TextAlign.center,
+            style: GoogleFonts.newsreader(
+                fontSize: 13, color: AppColors.ink3, height: 1.5),
+          ),
+        ),
+      ),
+      data: (list) => list.isEmpty
+          ? Center(
+              child: Text(
+                '没有匹配的书',
+                style: GoogleFonts.newsreader(
+                    fontSize: 13, color: AppColors.ink3),
+              ),
+            )
+          : ListView.builder(
+              itemCount: list.length,
+              itemBuilder: (_, i) => _BookRow(book: list[i]),
+            ),
+    );
+  }
+}
+
+class _BookRow extends StatelessWidget {
+  const _BookRow({required this.book});
+  final BookResult book;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () => Navigator.of(context).pop(book),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: book.thumbnailUrl != null
+                  ? Image.network(
+                      book.thumbnailUrl!,
+                      width: 48,
+                      height: 68,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        width: 48,
+                        height: 68,
+                        color: AppColors.paper2,
+                        child: const Icon(Icons.menu_book_outlined,
+                            size: 20, color: AppColors.ink4),
+                      ),
+                    )
+                  : Container(
+                      width: 48,
+                      height: 68,
+                      color: AppColors.paper2,
+                      child: const Icon(Icons.menu_book_outlined,
+                          size: 20, color: AppColors.ink4),
+                    ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    book.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.fraunces(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    book.authors.isEmpty ? '—' : book.authors.join('、'),
+                    style: GoogleFonts.newsreader(
+                        fontSize: 12, color: AppColors.ink3),
+                  ),
+                  if (book.description != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      book.description!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.newsreader(
+                          fontSize: 12,
+                          color: AppColors.ink3,
+                          height: 1.4),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

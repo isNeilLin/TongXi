@@ -12,6 +12,7 @@ class PublishSessionController extends AsyncNotifier<void> {
     required String hostId,
     required String bookTitle,
     File? coverFile,
+    String? bookCoverUrl,
     required String topic,
     String? description,
     required DateTime startAt,
@@ -25,6 +26,9 @@ class PublishSessionController extends AsyncNotifier<void> {
       final created = await repo.create(
         hostId: hostId,
         bookTitle: bookTitle,
+        // If a local file was picked we'll overwrite below; otherwise the
+        // caller may have supplied a remote URL from book search.
+        bookCoverUrl: coverFile == null ? bookCoverUrl : null,
         topic: topic,
         description: description,
         startAt: startAt,
@@ -55,6 +59,7 @@ class PublishSessionController extends AsyncNotifier<void> {
     required String hostId,
     required String bookTitle,
     File? coverFile,
+    String? bookCoverUrl,
     required String topic,
     String? description,
     required DateTime startAt,
@@ -81,6 +86,8 @@ class PublishSessionController extends AsyncNotifier<void> {
           file: coverFile,
         );
         patch['book_cover_url'] = url;
+      } else if (bookCoverUrl != null) {
+        patch['book_cover_url'] = bookCoverUrl;
       }
       return repo.update(id, patch);
     });
