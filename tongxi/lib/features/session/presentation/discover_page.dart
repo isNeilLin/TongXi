@@ -3,24 +3,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tong_xi/config/theme.dart';
+import 'package:tong_xi/features/discover/presentation/widgets/followed_sessions_section.dart';
 import 'package:tong_xi/features/session/application/session_providers.dart';
 import 'package:tong_xi/features/session/data/categories.dart';
 import 'package:tong_xi/features/session/data/session_model.dart';
 import 'package:tong_xi/features/session/presentation/widgets/category_chip.dart';
 import 'package:tong_xi/features/session/presentation/widgets/session_card.dart';
 
-enum _Bucket { today, tomorrow, thisWeek, thisMonth }
+enum _Bucket { today, tomorrow, thisMonth }
 
 _Bucket _bucketOf(DateTime startAt) {
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
   final tomorrow = today.add(const Duration(days: 1));
   final dayAfterTomorrow = today.add(const Duration(days: 2));
-  final endOfWeek = today.add(const Duration(days: 7));
   final local = startAt.toLocal();
   if (local.isBefore(tomorrow)) return _Bucket.today;
   if (local.isBefore(dayAfterTomorrow)) return _Bucket.tomorrow;
-  if (local.isBefore(endOfWeek)) return _Bucket.thisWeek;
   return _Bucket.thisMonth;
 }
 
@@ -62,6 +61,7 @@ class DiscoverPage extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       children: [
+        const FollowedSessionsSection(),
         _categoryStrip(context),
         const SizedBox(height: 12),
         if (list.isEmpty)
@@ -79,7 +79,6 @@ class DiscoverPage extends ConsumerWidget {
           ),
         ..._section(context, '今天', grouped[_Bucket.today] ?? []),
         ..._section(context, '明天', grouped[_Bucket.tomorrow] ?? []),
-        ..._section(context, '本周', grouped[_Bucket.thisWeek] ?? []),
         ..._section(context, '本月', grouped[_Bucket.thisMonth] ?? []),
       ],
     );
