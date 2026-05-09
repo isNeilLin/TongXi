@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tong_xi/config/theme.dart';
 import 'package:tong_xi/features/profile/data/profile_repository.dart';
+import 'package:tong_xi/features/profile/data/user_model.dart';
 import 'package:tong_xi/features/session/data/session_model.dart';
 
 class SessionCard extends ConsumerWidget {
@@ -54,15 +55,24 @@ class SessionCard extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      session.bookTitle,
-                      style: GoogleFonts.fraunces(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.ink,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            session.bookTitle,
+                            style: GoogleFonts.fraunces(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.ink,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        _CategoryTag(label: session.category),
+                      ],
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -78,17 +88,13 @@ class SessionCard extends ConsumerWidget {
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        Expanded(
-                          child: Text(
-                            _fmtDateTime(
-                                session.nextOccurrence() ?? session.startAt),
-                            style: GoogleFonts.ibmPlexMono(
-                              fontSize: 11,
-                              color: AppColors.terracotta,
-                              letterSpacing: 0.6,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                        Text(
+                          _fmtDateTime(
+                              session.nextOccurrence() ?? session.startAt),
+                          style: GoogleFonts.ibmPlexMono(
+                            fontSize: 11,
+                            color: AppColors.terracotta,
+                            letterSpacing: 0.6,
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -99,25 +105,13 @@ class SessionCard extends ConsumerWidget {
                             color: AppColors.ink3,
                           ),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        _CategoryTag(label: session.category),
                         if (session.recurrence != SessionRecurrence.none) ...[
-                          const SizedBox(width: 6),
+                          const SizedBox(width: 8),
                           _RecurrenceTag(
                               label: session.recurrence.chineseLabel),
                         ],
                         const Spacer(),
-                        Text(
-                          hostAsync.valueOrNull?.nickname ?? '…',
-                          style: GoogleFonts.newsreader(
-                            fontSize: 12,
-                            color: AppColors.ink3,
-                          ),
-                        ),
+                        _HostHandle(profile: hostAsync.valueOrNull),
                       ],
                     ),
                   ],
@@ -131,6 +125,50 @@ class SessionCard extends ConsumerWidget {
   }
 }
 
+class _HostHandle extends StatelessWidget {
+  const _HostHandle({required this.profile});
+  final UserModel? profile;
+
+  @override
+  Widget build(BuildContext context) {
+    final avatarUrl = profile?.avatarUrl;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ClipOval(
+          child: SizedBox(
+            width: 18,
+            height: 18,
+            child: avatarUrl != null
+                ? Image.network(
+                    avatarUrl,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => _placeholder(),
+                  )
+                : _placeholder(),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          profile?.nickname ?? '…',
+          style: GoogleFonts.newsreader(
+            fontSize: 12,
+            color: AppColors.ink3,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _placeholder() {
+    return Container(
+      color: AppColors.paper2,
+      child: const Icon(Icons.person_outline,
+          size: 12, color: AppColors.ink4),
+    );
+  }
+}
+
 class _CategoryTag extends StatelessWidget {
   const _CategoryTag({required this.label});
   final String label;
@@ -138,9 +176,9 @@ class _CategoryTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 20,
+      height: 18,
       alignment: Alignment.center,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 7),
       decoration: BoxDecoration(
         color: AppColors.paper2,
         borderRadius: BorderRadius.circular(3),
@@ -150,7 +188,7 @@ class _CategoryTag extends StatelessWidget {
         label,
         textAlign: TextAlign.center,
         style: GoogleFonts.newsreader(
-          fontSize: 11,
+          fontSize: 10,
           color: AppColors.ink2,
           height: 1.0,
         ),
@@ -166,9 +204,9 @@ class _RecurrenceTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 20,
+      height: 18,
       alignment: Alignment.center,
-      padding: const EdgeInsets.symmetric(horizontal: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 6),
       decoration: BoxDecoration(
         color: AppColors.terracotta,
         borderRadius: BorderRadius.circular(3),
@@ -177,8 +215,8 @@ class _RecurrenceTag extends StatelessWidget {
         label,
         textAlign: TextAlign.center,
         style: GoogleFonts.ibmPlexMono(
-          fontSize: 9,
-          letterSpacing: 1,
+          fontSize: 10,
+          letterSpacing: 0.8,
           color: AppColors.cream,
           height: 1.0,
         ),
