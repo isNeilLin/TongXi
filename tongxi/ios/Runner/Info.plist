@@ -70,5 +70,9 @@
 	<string>上传头像需要读取相册</string>
 	<key>NSCameraUsageDescription</key>
 	<string>拍摄头像需要使用相机</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>添加读书场次到系统日历，帮助你准时参加</string>
+	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+	<string>添加读书场次到系统日历，帮助你准时参加</string>
 </dict>
 </plist>
