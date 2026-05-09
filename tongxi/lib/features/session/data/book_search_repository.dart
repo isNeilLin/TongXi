@@ -17,68 +17,58 @@ class BookResult {
   final String? thumbnailUrl;
 }
 
-/// Open Library search API — free, no key, no rate limit.
-/// Endpoint: https://openlibrary.org/search.json?q=...
-/// Covers: https://covers.openlibrary.org/b/id/{cover_i}-M.jpg
+/// Google Books API — no key required for public volume search. A key can be
+/// supplied via `--dart-define=GOOGLE_BOOKS_KEY=...` to raise the anonymous
+/// rate limit.
 ///
-/// Coverage of Chinese-language titles is weaker than Google Books, but this
-/// works globally and does not get rate-limited for anonymous callers.
+/// Endpoint docs: https://developers.google.com/books/docs/v1/using
 class BookSearchRepository {
   const BookSearchRepository();
 
-  static const _base = 'https://openlibrary.org/search.json';
-  static const _coverBase = 'https://covers.openlibrary.org/b/id';
+  static const _base = 'https://www.googleapis.com/books/v1/volumes';
+  static const _key = String.fromEnvironment('GOOGLE_BOOKS_KEY');
 
   Future<List<BookResult>> search(String query, {int limit = 12}) async {
     if (query.trim().isEmpty) return const [];
-    final uri = Uri.parse(
-      '$_base?q=${Uri.encodeQueryComponent(query)}'
-      '&limit=$limit'
-      '&fields=title,author_name,cover_i,first_publish_year,subject',
-    );
-    // Open Library requires a descriptive User-Agent for API access; default
-    // Dart/http UA can be rejected with 422.
+    final params = <String, String>{
+      'q': query.trim(),
+      'maxResults': limit.toString(),
+      'printType': 'books',
+      if (_key.isNotEmpty) 'key': _key,
+    };
+    final uri = Uri.parse(_base).replace(queryParameters: params);
     final res = await http.get(
       uri,
-      headers: const {
-        'User-Agent': 'TongXi/1.0 (+https://github.com/tongxi/app)',
-        'Accept': 'application/json',
-      },
+      headers: const {'Accept': 'application/json'},
     ).timeout(const Duration(seconds: 10));
     if (res.statusCode != 200) {
       final snippet = res.body.length > 200
           ? '${res.body.substring(0, 200)}…'
           : res.body;
-      throw Exception(
-          'Open Library ${res.statusCode} — $snippet — url=$uri');
+      throw Exception('Google Books ${res.statusCode} — $snippet');
     }
     final json = jsonDecode(res.body) as Map<String, dynamic>;
-    final docs = (json['docs'] as List?) ?? const [];
-    return docs
-        .map((d) => _parse(d as Map<String, dynamic>))
+    final items = (json['items'] as List?) ?? const [];
+    return items
+        .map((i) => _parse(i as Map<String, dynamic>))
         .whereType<BookResult>()
         .toList();
   }
 
-  BookResult? _parse(Map<String, dynamic> d) {
-    final title = d['title'] as String?;
+  BookResult? _parse(Map<String, dynamic> item) {
+    final vi = item['volumeInfo'];
+    if (vi is! Map<String, dynamic>) return null;
+    final title = vi['title'] as String?;
     if (title == null) return null;
-    final authors = (d['author_name'] as List?)?.cast<String>() ?? const [];
-
-    final coverId = d['cover_i'];
-    final thumb = coverId is int ? '$_coverBase/$coverId-M.jpg' : null;
-
-    // Open Library's search endpoint doesn't include the book description
-    // directly; synthesize a short line from year + top subjects.
-    final year = d['first_publish_year'];
-    final subjects = (d['subject'] as List?)?.cast<String>();
-    final parts = <String>[];
-    if (year != null) parts.add('首次出版 $year');
-    if (subjects != null && subjects.isNotEmpty) {
-      parts.add(subjects.take(3).join(' · '));
+    final authors = (vi['authors'] as List?)?.cast<String>() ?? const [];
+    final description = vi['description'] as String?;
+    final images = vi['imageLinks'] as Map<String, dynamic>?;
+    var thumb = images?['thumbnail'] as String? ??
+        images?['smallThumbnail'] as String?;
+    if (thumb != null && thumb.startsWith('http://')) {
+      // iOS blocks http by default; force https.
+      thumb = 'https://${thumb.substring(7)}';
     }
-    final description = parts.isEmpty ? null : parts.join(' · ');
-
     return BookResult(
       title: title,
       authors: authors,

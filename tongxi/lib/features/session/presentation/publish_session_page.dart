@@ -790,7 +790,7 @@ class _BookSearchSheetState extends ConsumerState<_BookSearchSheet> {
               child: _query.isEmpty
                   ? Center(
                       child: Text(
-                        '输入书名开始搜索（来源：Open Library）',
+                        '输入书名开始搜索（来源：Google Books）',
                         style: GoogleFonts.newsreader(
                             fontSize: 13, color: AppColors.ink3),
                       ),
