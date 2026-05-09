@@ -5,6 +5,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:tong_xi/config/theme.dart';
 import 'package:tong_xi/features/auth/application/auth_state_provider.dart';
 import 'package:tong_xi/features/profile/data/profile_repository.dart';
+import 'package:tong_xi/features/rsvp/data/rsvp_repository.dart';
+import 'package:tong_xi/features/rsvp/presentation/widgets/rsvp_button.dart';
 import 'package:tong_xi/features/session/application/session_providers.dart';
 import 'package:tong_xi/features/session/data/session_model.dart';
 import 'package:tong_xi/features/session/data/session_repository.dart';
@@ -24,8 +26,12 @@ class SessionDetailPage extends ConsumerWidget {
         s.status != SessionStatus.cancelled;
   }
 
-  Future<void> _enter(BuildContext context, Session s) async {
+  Future<void> _enter(BuildContext context, WidgetRef ref, Session s) async {
     if (s.externalUrl == null) return;
+    // 先记录入场（失败不阻塞跳转，比如未登录或网络抖动）
+    try {
+      await ref.read(rsvpRepositoryProvider).recordAttendance(s.id);
+    } catch (_) {}
     final uri = Uri.parse(s.externalUrl!);
     final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!ok && context.mounted) {
@@ -220,12 +226,17 @@ class SessionDetailPage extends ConsumerWidget {
               ),
             ),
           )
-        else
+        else ...[
+          if (!isHost) ...[
+            RsvpButton(sessionId: s.id),
+            const SizedBox(height: 12),
+          ],
           _PrimaryButton(
             enabled: _canEnter(s),
             label: _canEnter(s) ? '入场' : '开场前 15 分钟可进入',
-            onPressed: () => _enter(context, s),
+            onPressed: () => _enter(context, ref, s),
           ),
+        ],
         if (isHost && s.status == SessionStatus.scheduled) ...[
           const SizedBox(height: 16),
           _SecondaryButton(
