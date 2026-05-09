@@ -61,7 +61,8 @@ class RsvpRepository {
     ];
   }
 
-  /// 记录入场。upsert 保证幂等（同一 user 多次点入场不重复写行）。
+  /// 记录入场。幂等：同一 user 多次点入场，冲突时忽略（attendances 只记录"是否来过"）。
+  /// 用 ignoreDuplicates 避免触发 UPDATE 分支——attendances 表 RLS 未授权 UPDATE。
   Future<void> recordAttendance(String sessionId) async {
     final uid = supabase.auth.currentUser?.id;
     if (uid == null) {
@@ -70,6 +71,7 @@ class RsvpRepository {
     await supabase.from('attendances').upsert(
       {'session_id': sessionId, 'user_id': uid},
       onConflict: 'session_id,user_id',
+      ignoreDuplicates: true,
     );
   }
 }
