@@ -73,6 +73,17 @@ class SessionDetailPage extends ConsumerWidget {
     final async = ref.watch(sessionByIdProvider(sessionId));
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: AppColors.ink),
+          tooltip: '返回',
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/discover');
+            }
+          },
+        ),
         title: Text(
           '场次',
           style: GoogleFonts.fraunces(
@@ -81,6 +92,13 @@ class SessionDetailPage extends ConsumerWidget {
             color: AppColors.ink,
           ),
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.home_outlined, color: AppColors.ink),
+            tooltip: '回到首页',
+            onPressed: () => context.go('/discover'),
+          ),
+        ],
       ),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
