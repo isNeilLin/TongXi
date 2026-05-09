@@ -46,7 +46,11 @@ class BookSearchRepository {
       },
     ).timeout(const Duration(seconds: 10));
     if (res.statusCode != 200) {
-      throw Exception('Open Library API ${res.statusCode}');
+      final snippet = res.body.length > 200
+          ? '${res.body.substring(0, 200)}…'
+          : res.body;
+      throw Exception(
+          'Open Library ${res.statusCode} — $snippet — url=$uri');
     }
     final json = jsonDecode(res.body) as Map<String, dynamic>;
     final docs = (json['docs'] as List?) ?? const [];
