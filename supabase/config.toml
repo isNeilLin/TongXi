@@ -260,8 +260,9 @@ template = "Your code is {{ .Code }}"
 max_frequency = "5s"
 
 # Use pre-defined map of phone number to OTP for testing.
-[auth.sms.test_otp]
-13812345678 = "123456"
+# (Local dev uses the send_sms auth hook instead — see [auth.hook.send_sms].)
+# [auth.sms.test_otp]
+# 8613812345678 = "123456"
 
 # Configure logged in session timeouts.
 # [auth.sessions]
@@ -280,11 +281,19 @@ max_frequency = "5s"
 # enabled = true
 # uri = "pg-functions://<database>/<schema>/<hook_name>"
 
+# Local-dev SMS hook: see supabase/migrations/20260520000001_dev_sms_hook.sql
+# Intercepts OTP sends and writes them to public.dev_otp_log so the app
+# can auto-fill the OTP in local dev. Do NOT enable in production.
+[auth.hook.send_sms]
+enabled = true
+uri = "pg-functions://postgres/public/handle_send_sms"
+
 # Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.
+# NOTE: Dummy twilio config enables phone auth locally. Real SMS is skipped for numbers in [auth.sms.test_otp].
 [auth.sms.twilio]
-enabled = false
-account_sid = ""
-message_service_sid = ""
+enabled = true
+account_sid = "dummy"
+message_service_sid = "dummy"
 # DO NOT commit your Twilio auth token to git. Use environment variable substitution instead:
 auth_token = "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)"
 
