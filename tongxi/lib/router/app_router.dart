@@ -6,6 +6,7 @@ import 'package:tong_xi/features/auth/presentation/login_page.dart';
 import 'package:tong_xi/features/auth/presentation/otp_verify_page.dart';
 import 'package:tong_xi/features/profile/presentation/my_profile_page.dart';
 import 'package:tong_xi/features/profile/presentation/profile_edit_page.dart';
+import 'package:tong_xi/features/profile/presentation/profile_onboarding_page.dart';
 import 'package:tong_xi/features/shell/placeholder_screen.dart';
 import 'package:tong_xi/features/shell/shell_scaffold.dart';
 
@@ -18,6 +19,7 @@ class AppRoutes {
   static const me = '/me';
   static const login = '/login';
   static const loginVerify = '/login/verify';
+  static const onboarding = '/onboarding';
   static const meEdit = '/me/edit';
 }
 
@@ -29,10 +31,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final signedIn = ref.read(isSignedInProvider);
       final goingToAuthPage = state.matchedLocation == AppRoutes.login ||
           state.matchedLocation == AppRoutes.loginVerify;
-      final goingToEditProfile = state.matchedLocation == AppRoutes.meEdit;
 
-      if (!signedIn && goingToEditProfile) return AppRoutes.login;
-      if (signedIn && goingToAuthPage) return AppRoutes.me;
+      // Unauthenticated users land on /login by default.
+      if (!signedIn && !goingToAuthPage) return AppRoutes.login;
+      // Already-signed-in users should not see the auth pages.
+      if (signedIn && goingToAuthPage) return AppRoutes.discover;
       return null;
     },
     routes: [
@@ -46,6 +49,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 OtpVerifyPage(phone: state.extra as String),
           ),
         ],
+      ),
+      GoRoute(
+        path: AppRoutes.onboarding,
+        builder: (_, __) => const ProfileOnboardingPage(),
       ),
       GoRoute(
         path: AppRoutes.meEdit,
