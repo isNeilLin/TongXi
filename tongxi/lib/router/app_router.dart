@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:tong_xi/features/auth/application/auth_state_provider.dart';
 import 'package:tong_xi/features/auth/presentation/login_page.dart';
 import 'package:tong_xi/features/auth/presentation/otp_verify_page.dart';
+import 'package:tong_xi/features/host/presentation/host_profile_page.dart';
 import 'package:tong_xi/features/profile/presentation/my_profile_page.dart';
 import 'package:tong_xi/features/profile/presentation/profile_edit_page.dart';
 import 'package:tong_xi/features/profile/presentation/profile_onboarding_page.dart';
@@ -86,8 +87,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/host/:id',
-        builder: (_, s) => PlaceholderScreen(
-            title: '主讲人主页 ${s.pathParameters['id']}（Plan 4）'),
+        builder: (_, s) =>
+            HostProfilePage(hostId: s.pathParameters['id']!),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navShell) {
