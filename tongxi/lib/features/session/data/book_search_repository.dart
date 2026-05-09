@@ -36,7 +36,15 @@ class BookSearchRepository {
       '&limit=$limit'
       '&fields=title,author_name,cover_i,first_publish_year,subject',
     );
-    final res = await http.get(uri).timeout(const Duration(seconds: 10));
+    // Open Library requires a descriptive User-Agent for API access; default
+    // Dart/http UA can be rejected with 422.
+    final res = await http.get(
+      uri,
+      headers: const {
+        'User-Agent': 'TongXi/1.0 (+https://github.com/tongxi/app)',
+        'Accept': 'application/json',
+      },
+    ).timeout(const Duration(seconds: 10));
     if (res.statusCode != 200) {
       throw Exception('Open Library API ${res.statusCode}');
     }
