@@ -1,12 +1,15 @@
 enum SessionStatus { scheduled, live, ended, cancelled }
 enum SessionType { external, native }
-enum SessionRecurrence { none, daily, weekly }
+enum SessionRecurrence { none, daily, weekdays, weekly, biweekly, monthly }
 
 extension SessionRecurrenceLabel on SessionRecurrence {
   String get chineseLabel => switch (this) {
         SessionRecurrence.none => '单次',
         SessionRecurrence.daily => '每天',
+        SessionRecurrence.weekdays => '工作日',
         SessionRecurrence.weekly => '每周',
+        SessionRecurrence.biweekly => '双周',
+        SessionRecurrence.monthly => '每月',
       };
 }
 
@@ -25,6 +28,7 @@ class Session {
     required this.status,
     required this.type,
     required this.recurrence,
+    required this.recurrenceEnd,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -44,6 +48,9 @@ class Session {
         type: SessionType.values.byName(m['session_type'] as String),
         recurrence: SessionRecurrence.values
             .byName((m['recurrence'] as String?) ?? 'none'),
+        recurrenceEnd: m['recurrence_end'] == null
+            ? null
+            : DateTime.parse(m['recurrence_end'] as String),
         createdAt: DateTime.parse(m['created_at'] as String),
         updatedAt: DateTime.parse(m['updated_at'] as String),
       );
@@ -61,6 +68,7 @@ class Session {
   final SessionStatus status;
   final SessionType type;
   final SessionRecurrence recurrence;
+  final DateTime? recurrenceEnd;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -80,6 +88,7 @@ class Session {
         'status': status.name,
         'session_type': type.name,
         'recurrence': recurrence.name,
+        'recurrence_end': recurrenceEnd?.toIso8601String().substring(0, 10),
       };
 
   Session copyWith({
@@ -94,6 +103,7 @@ class Session {
     SessionStatus? status,
     SessionType? type,
     SessionRecurrence? recurrence,
+    DateTime? recurrenceEnd,
   }) =>
       Session(
         id: id,
@@ -109,6 +119,7 @@ class Session {
         status: status ?? this.status,
         type: type ?? this.type,
         recurrence: recurrence ?? this.recurrence,
+        recurrenceEnd: recurrenceEnd ?? this.recurrenceEnd,
         createdAt: createdAt,
         updatedAt: DateTime.now(),
       );

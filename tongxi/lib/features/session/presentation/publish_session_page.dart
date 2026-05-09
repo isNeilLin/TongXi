@@ -31,6 +31,7 @@ class _PublishSessionPageState extends ConsumerState<PublishSessionPage> {
   int _duration = 60;
   String? _category;
   SessionRecurrence _recurrence = SessionRecurrence.none;
+  DateTime? _recurrenceEnd;
   File? _coverFile;
   String? _existingCoverUrl;
   bool _prefilled = false;
@@ -144,6 +145,8 @@ class _PublishSessionPageState extends ConsumerState<PublishSessionPage> {
             externalUrl: _url.text.trim(),
             category: _category!,
             recurrence: _recurrence,
+            recurrenceEnd:
+                _recurrence == SessionRecurrence.none ? null : _recurrenceEnd,
           )
         : await ctrl.createSession(
             hostId: me.id,
@@ -158,6 +161,8 @@ class _PublishSessionPageState extends ConsumerState<PublishSessionPage> {
             externalUrl: _url.text.trim(),
             category: _category!,
             recurrence: _recurrence,
+            recurrenceEnd:
+                _recurrence == SessionRecurrence.none ? null : _recurrenceEnd,
           );
 
     if (!mounted) return;
@@ -187,6 +192,7 @@ class _PublishSessionPageState extends ConsumerState<PublishSessionPage> {
         _duration = s.durationMin;
         _category = s.category;
         _recurrence = s.recurrence;
+        _recurrenceEnd = s.recurrenceEnd;
         _existingCoverUrl = s.bookCoverUrl;
         _prefilled = true;
       }
@@ -280,8 +286,21 @@ class _PublishSessionPageState extends ConsumerState<PublishSessionPage> {
             const SizedBox(height: 14),
             _RecurrenceChips(
               value: _recurrence,
-              onChanged: (v) => setState(() => _recurrence = v),
+              onChanged: (v) {
+                setState(() {
+                  _recurrence = v;
+                  if (v == SessionRecurrence.none) _recurrenceEnd = null;
+                });
+              },
             ),
+            if (_recurrence != SessionRecurrence.none) ...[
+              const SizedBox(height: 10),
+              _RecurrenceEndPicker(
+                startAt: _startAt,
+                value: _recurrenceEnd,
+                onChanged: (d) => setState(() => _recurrenceEnd = d),
+              ),
+            ],
 
             const SizedBox(height: 36),
             // ── 会议 ──
@@ -557,10 +576,10 @@ class _DurationChips extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: selected ? AppColors.ink : Colors.transparent,
+          color: selected ? AppColors.terracotta : Colors.transparent,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: selected ? AppColors.ink : AppColors.rule,
+            color: selected ? AppColors.terracotta : AppColors.rule,
           ),
         ),
         child: Text(
@@ -1042,6 +1061,100 @@ class _RecurrenceChips extends StatelessWidget {
           ),
         );
       }).toList(),
+    );
+  }
+}
+
+class _RecurrenceEndPicker extends StatelessWidget {
+  const _RecurrenceEndPicker({
+    required this.startAt,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final DateTime? startAt;
+  final DateTime? value;
+  final ValueChanged<DateTime?> onChanged;
+
+  Future<void> _pick(BuildContext context) async {
+    final base = startAt ?? DateTime.now();
+    final firstDate = base.add(const Duration(days: 1));
+    final initial = value ?? base.add(const Duration(days: 30));
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial.isBefore(firstDate) ? firstDate : initial,
+      firstDate: firstDate,
+      lastDate: base.add(const Duration(days: 365 * 2)),
+    );
+    if (picked != null) onChanged(picked);
+  }
+
+  String _fmt(DateTime d) {
+    return '${d.year}年${d.month}月${d.day}日';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: AppColors.paper2,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: AppColors.rule),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.event_busy_outlined,
+              size: 16, color: AppColors.ink3),
+          const SizedBox(width: 10),
+          Text(
+            '截止日期',
+            style: GoogleFonts.ibmPlexMono(
+              fontSize: 10,
+              letterSpacing: 1.6,
+              color: AppColors.ink3,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: InkWell(
+              onTap: () => _pick(context),
+              child: Text(
+                value == null ? '不限' : _fmt(value!),
+                style: GoogleFonts.fraunces(
+                  fontSize: 15,
+                  color: value == null ? AppColors.ink4 : AppColors.ink,
+                ),
+              ),
+            ),
+          ),
+          if (value != null)
+            InkWell(
+              onTap: () => onChanged(null),
+              borderRadius: BorderRadius.circular(999),
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: Text(
+                  '清除',
+                  style: GoogleFonts.ibmPlexMono(
+                    fontSize: 10,
+                    letterSpacing: 1.4,
+                    color: AppColors.terracotta,
+                  ),
+                ),
+              ),
+            )
+          else
+            InkWell(
+              onTap: () => _pick(context),
+              borderRadius: BorderRadius.circular(999),
+              child: const Padding(
+                padding: EdgeInsets.all(4),
+                child: Icon(Icons.chevron_right, color: AppColors.ink4),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

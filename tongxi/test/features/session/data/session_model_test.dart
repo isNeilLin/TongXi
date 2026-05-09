@@ -17,6 +17,7 @@ void main() {
       'status': 'scheduled',
       'session_type': 'external',
       'recurrence': 'weekly',
+      'recurrence_end': '2026-12-31',
       'price': '0',
       'currency': 'CNY',
       'created_at': '2026-05-20T12:00:00Z',
@@ -32,11 +33,17 @@ void main() {
       expect(s.startAt.toUtc().hour, 20);
       expect(s.durationMin, 60);
       expect(s.recurrence, SessionRecurrence.weekly);
+      expect(s.recurrenceEnd, DateTime.parse('2026-12-31'));
     });
 
     test('fromMap defaults recurrence to none if missing', () {
       final m = Map<String, dynamic>.from(sample)..remove('recurrence');
       expect(Session.fromMap(m).recurrence, SessionRecurrence.none);
+    });
+
+    test('fromMap handles null recurrence_end', () {
+      final m = Map<String, dynamic>.from(sample)..['recurrence_end'] = null;
+      expect(Session.fromMap(m).recurrenceEnd, isNull);
     });
 
     test('fromMap handles nullable fields', () {

@@ -21,6 +21,7 @@ void main() {
       status: SessionStatus.scheduled,
       type: SessionType.external,
       recurrence: SessionRecurrence.none,
+      recurrenceEnd: null,
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
     );

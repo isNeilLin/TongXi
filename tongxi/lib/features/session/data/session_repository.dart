@@ -18,6 +18,7 @@ class SessionRepository {
     required String externalUrl,
     required String category,
     SessionRecurrence recurrence = SessionRecurrence.none,
+    DateTime? recurrenceEnd,
   }) async {
     final row = await supabase
         .from('sessions')
@@ -34,6 +35,9 @@ class SessionRepository {
           'status': 'scheduled',
           'session_type': 'external',
           'recurrence': recurrence.name,
+          if (recurrence != SessionRecurrence.none && recurrenceEnd != null)
+            'recurrence_end':
+                recurrenceEnd.toIso8601String().substring(0, 10),
         })
         .select()
         .single();
