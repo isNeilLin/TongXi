@@ -7,6 +7,11 @@ import 'package:tong_xi/features/auth/presentation/otp_verify_page.dart';
 import 'package:tong_xi/features/profile/presentation/my_profile_page.dart';
 import 'package:tong_xi/features/profile/presentation/profile_edit_page.dart';
 import 'package:tong_xi/features/profile/presentation/profile_onboarding_page.dart';
+import 'package:tong_xi/features/session/presentation/category_browse_page.dart';
+import 'package:tong_xi/features/session/presentation/discover_page.dart';
+import 'package:tong_xi/features/session/presentation/publish_session_page.dart';
+import 'package:tong_xi/features/session/presentation/search_page.dart';
+import 'package:tong_xi/features/session/presentation/session_detail_page.dart';
 import 'package:tong_xi/features/shell/placeholder_screen.dart';
 import 'package:tong_xi/features/shell/shell_scaffold.dart';
 
@@ -21,6 +26,11 @@ class AppRoutes {
   static const loginVerify = '/login/verify';
   static const onboarding = '/onboarding';
   static const meEdit = '/me/edit';
+  static String session(String id) => '/session/$id';
+  static String category(String name) =>
+      '/category/${Uri.encodeComponent(name)}';
+  static String publishEdit(String id) => '/publish/$id';
+  static String host(String id) => '/host/$id';
 }
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -29,13 +39,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     refreshListenable: _AuthNotifier(ref),
     redirect: (context, state) {
       final signedIn = ref.read(isSignedInProvider);
-      final goingToAuthPage = state.matchedLocation == AppRoutes.login ||
-          state.matchedLocation == AppRoutes.loginVerify;
+      final loc = state.matchedLocation;
+      final onAuthPage =
+          loc == AppRoutes.login || loc == AppRoutes.loginVerify;
 
       // Unauthenticated users land on /login by default.
-      if (!signedIn && !goingToAuthPage) return AppRoutes.login;
+      if (!signedIn && !onAuthPage) return AppRoutes.login;
       // Already-signed-in users should not see the auth pages.
-      if (signedIn && goingToAuthPage) return AppRoutes.discover;
+      if (signedIn && onAuthPage) return AppRoutes.discover;
       return null;
     },
     routes: [
@@ -58,29 +69,61 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.meEdit,
         builder: (_, __) => const ProfileEditPage(),
       ),
+      GoRoute(
+        path: '/session/:id',
+        builder: (_, s) =>
+            SessionDetailPage(sessionId: s.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/category/:name',
+        builder: (_, s) => CategoryBrowsePage(
+            category: Uri.decodeComponent(s.pathParameters['name']!)),
+      ),
+      GoRoute(
+        path: '/publish/:id',
+        builder: (_, s) =>
+            PublishSessionPage(editSessionId: s.pathParameters['id']),
+      ),
+      GoRoute(
+        path: '/host/:id',
+        builder: (_, s) => PlaceholderScreen(
+            title: '主讲人主页 ${s.pathParameters['id']}（Plan 4）'),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navShell) {
           return ShellScaffold(
             currentIndex: navShell.currentIndex,
-            onTap: (i) => navShell.goBranch(i, initialLocation: i == navShell.currentIndex),
+            onTap: (i) => navShell.goBranch(i,
+                initialLocation: i == navShell.currentIndex),
             child: navShell,
           );
         },
         branches: [
           StatefulShellBranch(routes: [
-            GoRoute(path: AppRoutes.discover, builder: (_, __) => const PlaceholderScreen(title: '发现')),
+            GoRoute(
+                path: AppRoutes.discover,
+                builder: (_, __) => const DiscoverPage()),
           ]),
           StatefulShellBranch(routes: [
-            GoRoute(path: AppRoutes.search, builder: (_, __) => const PlaceholderScreen(title: '搜索')),
+            GoRoute(
+                path: AppRoutes.search,
+                builder: (_, __) => const SearchPage()),
           ]),
           StatefulShellBranch(routes: [
-            GoRoute(path: AppRoutes.publish, builder: (_, __) => const PlaceholderScreen(title: '发布')),
+            GoRoute(
+                path: AppRoutes.publish,
+                builder: (_, __) => const PublishSessionPage()),
           ]),
           StatefulShellBranch(routes: [
-            GoRoute(path: AppRoutes.messages, builder: (_, __) => const PlaceholderScreen(title: '消息（敬请期待）')),
+            GoRoute(
+                path: AppRoutes.messages,
+                builder: (_, __) =>
+                    const PlaceholderScreen(title: '消息（敬请期待）')),
           ]),
           StatefulShellBranch(routes: [
-            GoRoute(path: AppRoutes.me, builder: (_, __) => const MyProfilePage()),
+            GoRoute(
+                path: AppRoutes.me,
+                builder: (_, __) => const MyProfilePage()),
           ]),
         ],
       ),
