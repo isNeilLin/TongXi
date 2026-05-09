@@ -569,7 +569,7 @@ class _BookSearchSheetState extends ConsumerState<_BookSearchSheet> {
               child: _query.isEmpty
                   ? Center(
                       child: Text(
-                        '输入书名开始搜索（来源：Google Books）',
+                        '输入书名开始搜索（来源：Open Library）',
                         style: GoogleFonts.newsreader(
                             fontSize: 13, color: AppColors.ink3),
                       ),
@@ -596,7 +596,7 @@ class _BookResults extends ConsumerWidget {
         padding: const EdgeInsets.all(24),
         child: Center(
           child: Text(
-            '搜索失败：$e\n\n如在中国大陆，Google Books 需要网络代理。',
+            '搜索失败：$e',
             textAlign: TextAlign.center,
             style: GoogleFonts.newsreader(
                 fontSize: 13, color: AppColors.ink3, height: 1.5),
