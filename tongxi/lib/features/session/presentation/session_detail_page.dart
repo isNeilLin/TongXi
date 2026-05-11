@@ -4,6 +4,10 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tong_xi/config/theme.dart';
 import 'package:tong_xi/features/auth/application/auth_state_provider.dart';
+import 'package:tong_xi/features/comment/application/comment_providers.dart';
+import 'package:tong_xi/features/comment/data/comment_model.dart';
+import 'package:tong_xi/features/comment/presentation/widgets/comment_composer.dart';
+import 'package:tong_xi/features/comment/presentation/widgets/comment_list.dart';
 import 'package:tong_xi/features/profile/data/profile_repository.dart';
 import 'package:tong_xi/features/rating/application/rating_providers.dart';
 import 'package:tong_xi/features/rating/presentation/widgets/rating_dialog.dart';
@@ -19,63 +23,6 @@ class SessionDetailPage extends ConsumerWidget {
   const SessionDetailPage({required this.sessionId, super.key});
 
   final String sessionId;
-
-  bool _canEnter(Session s) {
-    final now = DateTime.now();
-    final open = s.startAt.subtract(const Duration(minutes: 15));
-    final close = s.endAt;
-    return now.isAfter(open) &&
-        now.isBefore(close) &&
-        s.status != SessionStatus.cancelled;
-  }
-
-  Future<void> _enter(BuildContext context, WidgetRef ref, Session s) async {
-    if (s.externalUrl == null) return;
-    // 先记录入场（失败不阻塞跳转，比如未登录或网络抖动）
-    try {
-      await ref.read(rsvpRepositoryProvider).recordAttendance(s.id);
-    } catch (_) {}
-    final uri = Uri.parse(s.externalUrl!);
-    final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!ok && context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('无法打开会议链接')));
-    }
-  }
-
-  Future<void> _cancel(
-      BuildContext context, WidgetRef ref, Session s) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('取消场次？'),
-        content: const Text('已预约的听众会看到取消通知。此操作不可撤销。'),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('再想想')),
-          FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('确认取消')),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-    await ref.read(sessionRepositoryProvider).cancel(s.id);
-    ref.invalidate(sessionByIdProvider(s.id));
-    ref.invalidate(upcomingSessionsProvider);
-    if (context.mounted) context.pop();
-  }
-
-  String _fmtDateTime(DateTime t) {
-    final local = t.toLocal();
-    final y = local.year;
-    final mo = local.month.toString().padLeft(2, '0');
-    final d = local.day.toString().padLeft(2, '0');
-    final h = local.hour.toString().padLeft(2, '0');
-    final m = local.minute.toString().padLeft(2, '0');
-    return '$y-$mo-$d  $h:$m';
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -116,13 +63,99 @@ class SessionDetailPage extends ConsumerWidget {
           if (s == null) return const Center(child: Text('场次不存在'));
           final me = ref.watch(currentAuthUserProvider);
           final isHost = me != null && me.id == s.hostId;
-          return _body(context, ref, s, isHost);
+          return _SessionScaffold(session: s, isHost: isHost);
         },
       ),
     );
   }
+}
 
-  Widget _body(BuildContext context, WidgetRef ref, Session s, bool isHost) {
+class _SessionScaffold extends ConsumerStatefulWidget {
+  const _SessionScaffold({required this.session, required this.isHost});
+
+  final Session session;
+  final bool isHost;
+
+  @override
+  ConsumerState<_SessionScaffold> createState() => _SessionScaffoldState();
+}
+
+class _SessionScaffoldState extends ConsumerState<_SessionScaffold> {
+  Comment? _replyTo;
+
+  bool _canEnter(Session s) {
+    final now = DateTime.now();
+    final open = s.startAt.subtract(const Duration(minutes: 15));
+    final close = s.endAt;
+    return now.isAfter(open) &&
+        now.isBefore(close) &&
+        s.status != SessionStatus.cancelled;
+  }
+
+  Future<void> _enter(Session s) async {
+    if (s.externalUrl == null) return;
+    // 先记录入场（失败不阻塞跳转，比如未登录或网络抖动）
+    try {
+      await ref.read(rsvpRepositoryProvider).recordAttendance(s.id);
+    } catch (_) {}
+    final uri = Uri.parse(s.externalUrl!);
+    final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('无法打开会议链接')));
+    }
+  }
+
+  Future<void> _cancel(Session s) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('取消场次？'),
+        content: const Text('已预约的听众会看到取消通知。此操作不可撤销。'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('再想想')),
+          FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('确认取消')),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await ref.read(sessionRepositoryProvider).cancel(s.id);
+    ref.invalidate(sessionByIdProvider(s.id));
+    ref.invalidate(upcomingSessionsProvider);
+    if (mounted) context.pop();
+  }
+
+  String _fmtDateTime(DateTime t) {
+    final local = t.toLocal();
+    final y = local.year;
+    final mo = local.month.toString().padLeft(2, '0');
+    final d = local.day.toString().padLeft(2, '0');
+    final h = local.hour.toString().padLeft(2, '0');
+    final m = local.minute.toString().padLeft(2, '0');
+    return '$y-$mo-$d  $h:$m';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.session;
+    return Column(
+      children: [
+        Expanded(child: _buildList(s, widget.isHost)),
+        _ComposerBar(
+          sessionId: s.id,
+          replyTo: _replyTo,
+          onCancelReply: () => setState(() => _replyTo = null),
+          onReplyHandled: () => setState(() => _replyTo = null),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildList(Session s, bool isHost) {
     final hostAsync = ref.watch(profileByIdProvider(s.hostId));
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
@@ -239,7 +272,7 @@ class SessionDetailPage extends ConsumerWidget {
           _PrimaryButton(
             enabled: _canEnter(s),
             label: _canEnter(s) ? '入场' : '开场前 15 分钟可进入',
-            onPressed: () => _enter(context, ref, s),
+            onPressed: () => _enter(s),
           ),
         ],
         if (isHost && s.status == SessionStatus.scheduled) ...[
@@ -250,7 +283,7 @@ class SessionDetailPage extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           TextButton(
-            onPressed: () => _cancel(context, ref, s),
+            onPressed: () => _cancel(s),
             child: Text(
               '取消场次',
               style: GoogleFonts.newsreader(
@@ -260,7 +293,86 @@ class SessionDetailPage extends ConsumerWidget {
             ),
           ),
         ],
+        const Divider(height: 24),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Text(
+            '讨论区',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
+        ),
+        _CommentsList(
+          sessionId: s.id,
+          onReply: (c) => setState(() => _replyTo = c),
+        ),
       ],
+    );
+  }
+}
+
+class _CommentsList extends ConsumerWidget {
+  const _CommentsList({required this.sessionId, required this.onReply});
+
+  final String sessionId;
+  final ValueChanged<Comment> onReply;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(commentsBySessionProvider(sessionId));
+    final me = ref.watch(currentAuthUserProvider);
+    return async.when(
+      loading: () => const Padding(
+        padding: EdgeInsets.all(24),
+        child: Center(child: CircularProgressIndicator()),
+      ),
+      error: (e, _) => Padding(
+        padding: const EdgeInsets.all(16),
+        child: Text('评论加载失败：$e'),
+      ),
+      data: (list) => CommentList(
+        comments: list,
+        currentUserId: me?.id,
+        onReply: onReply,
+        onDelete: (c) async {
+          await ref.read(commentRepositoryProvider).delete(c.id);
+          ref.invalidate(commentsBySessionProvider(sessionId));
+        },
+      ),
+    );
+  }
+}
+
+class _ComposerBar extends ConsumerWidget {
+  const _ComposerBar({
+    required this.sessionId,
+    required this.replyTo,
+    required this.onCancelReply,
+    required this.onReplyHandled,
+  });
+
+  final String sessionId;
+  final Comment? replyTo;
+  final VoidCallback onCancelReply;
+  final VoidCallback onReplyHandled;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final signedIn = ref.watch(isSignedInProvider);
+    return CommentComposer(
+      replyToNickname: replyTo?.authorNickname,
+      onCancelReply: onCancelReply,
+      onSend: signedIn
+          ? (text) async {
+              await ref.read(commentRepositoryProvider).add(
+                    sessionId: sessionId,
+                    content: text,
+                    // 单层嵌套：即便是点二级评论回复也回到一级（replyTo.parentId ?? replyTo.id）
+                    parentId: replyTo?.parentId ?? replyTo?.id,
+                  );
+              onReplyHandled();
+              ref.invalidate(commentsBySessionProvider(sessionId));
+            }
+          : null,
     );
   }
 }
