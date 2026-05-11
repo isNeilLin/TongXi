@@ -4,16 +4,18 @@ import 'package:go_router/go_router.dart';
 import 'package:tong_xi/features/auth/application/auth_state_provider.dart';
 import 'package:tong_xi/features/auth/presentation/login_page.dart';
 import 'package:tong_xi/features/auth/presentation/otp_verify_page.dart';
+import 'package:tong_xi/features/host/presentation/host_follow_list_page.dart';
 import 'package:tong_xi/features/host/presentation/host_profile_page.dart';
+import 'package:tong_xi/features/messages/presentation/messages_page.dart';
 import 'package:tong_xi/features/profile/presentation/my_profile_page.dart';
 import 'package:tong_xi/features/profile/presentation/profile_edit_page.dart';
 import 'package:tong_xi/features/profile/presentation/profile_onboarding_page.dart';
+import 'package:tong_xi/features/replay/presentation/replay_upload_page.dart';
 import 'package:tong_xi/features/session/presentation/category_browse_page.dart';
 import 'package:tong_xi/features/session/presentation/discover_page.dart';
 import 'package:tong_xi/features/session/presentation/publish_session_page.dart';
 import 'package:tong_xi/features/session/presentation/search_page.dart';
 import 'package:tong_xi/features/session/presentation/session_detail_page.dart';
-import 'package:tong_xi/features/shell/placeholder_screen.dart';
 import 'package:tong_xi/features/shell/shell_scaffold.dart';
 
 class AppRoutes {
@@ -28,6 +30,7 @@ class AppRoutes {
   static const onboarding = '/onboarding';
   static const meEdit = '/me/edit';
   static String session(String id) => '/session/$id';
+  static String sessionReplayUpload(String id) => '/session/$id/replay/upload';
   static String category(String name) =>
       '/category/${Uri.encodeComponent(name)}';
   static String publishEdit(String id) => '/publish/$id';
@@ -74,11 +77,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/session/:id',
         builder: (_, s) =>
             SessionDetailPage(sessionId: s.pathParameters['id']!),
+        routes: [
+          GoRoute(
+            path: 'replay/upload',
+            builder: (_, s) =>
+                ReplayUploadPage(sessionId: s.pathParameters['id']!),
+          ),
+        ],
       ),
       GoRoute(
         path: '/category/:name',
-        builder: (_, s) => CategoryBrowsePage(
-            category: Uri.decodeComponent(s.pathParameters['name']!)),
+        // go_router 已经把 path params 自动 decode 过一次，这里再 decode 会把 UTF-8 字节对再次拆开导致 Illegal percent encoding
+        builder: (_, s) =>
+            CategoryBrowsePage(category: s.pathParameters['name']!),
       ),
       GoRoute(
         path: '/publish/:id',
@@ -89,6 +100,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/host/:id',
         builder: (_, s) =>
             HostProfilePage(hostId: s.pathParameters['id']!),
+        routes: [
+          GoRoute(
+            path: 'followers',
+            builder: (_, s) => HostFollowListPage(
+              userId: s.pathParameters['id']!,
+              mode: FollowListMode.followers,
+            ),
+          ),
+          GoRoute(
+            path: 'following',
+            builder: (_, s) => HostFollowListPage(
+              userId: s.pathParameters['id']!,
+              mode: FollowListMode.following,
+            ),
+          ),
+        ],
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navShell) {
@@ -118,8 +145,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(routes: [
             GoRoute(
                 path: AppRoutes.messages,
-                builder: (_, __) =>
-                    const PlaceholderScreen(title: '消息（敬请期待）')),
+                builder: (_, __) => const MessagesPage()),
           ]),
           StatefulShellBranch(routes: [
             GoRoute(
