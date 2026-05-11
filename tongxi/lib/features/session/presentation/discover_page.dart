@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tong_xi/config/theme.dart';
+import 'package:tong_xi/core/widgets/empty_view.dart';
+import 'package:tong_xi/core/widgets/error_view.dart';
 import 'package:tong_xi/features/discover/presentation/widgets/followed_sessions_section.dart';
 import 'package:tong_xi/features/session/application/session_providers.dart';
 import 'package:tong_xi/features/session/data/categories.dart';
@@ -44,7 +46,10 @@ class DiscoverPage extends ConsumerWidget {
         onRefresh: () async => ref.invalidate(upcomingSessionsProvider),
         child: async.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(child: Text('加载失败：$e')),
+          error: (e, _) => ErrorView(
+            error: e,
+            onRetry: () => ref.invalidate(upcomingSessionsProvider),
+          ),
           data: (list) => _body(context, list),
         ),
       ),
@@ -63,18 +68,13 @@ class DiscoverPage extends ConsumerWidget {
       children: [
         const FollowedSessionsSection(),
         _categoryStrip(context),
-        const SizedBox(height: 12),
         if (list.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 72),
-            child: Center(
-              child: Text(
-                '近一个月暂无场次，请稍后再来',
-                style: GoogleFonts.newsreader(
-                  fontSize: 14,
-                  color: AppColors.ink3,
-                ),
-              ),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 48),
+            child: EmptyView(
+              title: '近一个月暂无场次',
+              message: '关注感兴趣的主讲人，新场次第一时间看到',
+              icon: Icons.event_busy,
             ),
           ),
         ..._section(context, '今天', grouped[_Bucket.today] ?? []),
@@ -108,7 +108,7 @@ class DiscoverPage extends ConsumerWidget {
     if (items.isEmpty) return [];
     return [
       Padding(
-        padding: const EdgeInsets.only(top: 20, bottom: 6),
+        padding: const EdgeInsets.only(top: 12, bottom: 6),
         child: Text(
           title,
           style: GoogleFonts.ibmPlexMono(

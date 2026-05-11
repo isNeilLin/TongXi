@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tong_xi/core/widgets/error_view.dart';
 import 'package:tong_xi/features/host/presentation/widgets/host_header.dart';
 import 'package:tong_xi/features/profile/data/profile_repository.dart';
 import 'package:tong_xi/features/session/application/session_providers.dart';
@@ -20,7 +21,13 @@ class HostProfilePage extends ConsumerWidget {
       appBar: AppBar(title: const Text('主讲人主页')),
       body: profileAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('加载失败：$e')),
+        error: (e, _) => ErrorView(
+          error: e,
+          onRetry: () {
+            ref.invalidate(profileByIdProvider(hostId));
+            ref.invalidate(sessionsByHostProvider(hostId));
+          },
+        ),
         data: (host) {
           return RefreshIndicator(
             onRefresh: () async {
@@ -50,14 +57,13 @@ class HostProfilePage extends ConsumerWidget {
                   ..sort((a, b) => b.startAt.compareTo(a.startAt));
 
                 return ListView(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
                   children: [
                     HostHeader(host: host),
-                    const Divider(height: 1),
                     _SectionTitle(title: '即将举办（${upcoming.length}）'),
                     if (upcoming.isEmpty)
                       const _EmptyHint(text: '暂无即将举办的场次'),
                     for (final s in upcoming) SessionCard(session: s),
-                    const Divider(height: 1),
                     _SectionTitle(title: '已结束（${ended.length}）'),
                     if (ended.isEmpty) const _EmptyHint(text: '暂无历史场次'),
                     for (final s in ended) SessionCard(session: s),
@@ -81,7 +87,7 @@ class _SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
+      padding: const EdgeInsets.fromLTRB(0, 24, 0, 8),
       child: Text(title, style: Theme.of(context).textTheme.titleMedium),
     );
   }

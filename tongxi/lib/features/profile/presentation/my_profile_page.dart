@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tong_xi/core/widgets/error_view.dart';
 import 'package:tong_xi/features/auth/application/auth_controller.dart';
 import 'package:tong_xi/features/auth/application/auth_state_provider.dart';
 import 'package:tong_xi/features/host/presentation/widgets/host_header.dart';
@@ -45,7 +46,10 @@ class MyProfilePage extends ConsumerWidget {
       ),
       body: profileAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('加载失败：$e')),
+        error: (e, _) => ErrorView(
+          error: e,
+          onRetry: () => ref.invalidate(profileByIdProvider(authUser.id)),
+        ),
         data: (u) => RefreshIndicator(
           onRefresh: () async {
             ref.invalidate(profileByIdProvider(authUser.id));

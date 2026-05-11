@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tong_xi/config/theme.dart';
+import 'package:tong_xi/core/widgets/empty_view.dart';
+import 'package:tong_xi/core/widgets/error_view.dart';
 import 'package:tong_xi/features/session/application/session_providers.dart';
 import 'package:tong_xi/features/session/presentation/widgets/session_card.dart';
 
@@ -77,16 +79,16 @@ class _Results extends ConsumerWidget {
     final async = ref.watch(sessionSearchProvider(query));
     return async.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text('搜索失败：$e')),
+      error: (e, _) => ErrorView(
+        error: e,
+        title: '搜索失败',
+        onRetry: () => ref.invalidate(sessionSearchProvider(query)),
+      ),
       data: (list) => list.isEmpty
-          ? Center(
-              child: Text(
-                '没有匹配的结果',
-                style: GoogleFonts.newsreader(
-                  fontSize: 14,
-                  color: AppColors.ink3,
-                ),
-              ),
+          ? const EmptyView(
+              title: '没有匹配的结果',
+              message: '试试其他关键词',
+              icon: Icons.search_off,
             )
           : ListView(
               padding: const EdgeInsets.symmetric(horizontal: 16),
