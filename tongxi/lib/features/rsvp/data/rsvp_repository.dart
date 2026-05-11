@@ -61,6 +61,19 @@ class RsvpRepository {
     ];
   }
 
+  /// 当前用户是否有这场的 attendance 记录。未登录返回 false。
+  Future<bool> hasAttended(String sessionId) async {
+    final uid = supabase.auth.currentUser?.id;
+    if (uid == null) return false;
+    final row = await supabase
+        .from('attendances')
+        .select('id')
+        .eq('session_id', sessionId)
+        .eq('user_id', uid)
+        .maybeSingle();
+    return row != null;
+  }
+
   /// 记录入场。幂等：同一 user 多次点入场，冲突时忽略（attendances 只记录"是否来过"）。
   /// 用 ignoreDuplicates 避免触发 UPDATE 分支——attendances 表 RLS 未授权 UPDATE。
   Future<void> recordAttendance(String sessionId) async {

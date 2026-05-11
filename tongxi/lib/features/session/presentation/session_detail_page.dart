@@ -5,6 +5,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:tong_xi/config/theme.dart';
 import 'package:tong_xi/features/auth/application/auth_state_provider.dart';
 import 'package:tong_xi/features/profile/data/profile_repository.dart';
+import 'package:tong_xi/features/rating/application/rating_providers.dart';
+import 'package:tong_xi/features/rating/presentation/widgets/rating_dialog.dart';
+import 'package:tong_xi/features/rsvp/application/rsvp_providers.dart';
 import 'package:tong_xi/features/rsvp/data/rsvp_repository.dart';
 import 'package:tong_xi/features/rsvp/presentation/widgets/rsvp_button.dart';
 import 'package:tong_xi/features/session/application/session_providers.dart';
@@ -226,7 +229,9 @@ class SessionDetailPage extends ConsumerWidget {
               ),
             ),
           )
-        else ...[
+        else if (s.status == SessionStatus.ended) ...[
+          _RatingEntry(session: s),
+        ] else ...[
           if (!isHost) ...[
             RsvpButton(sessionId: s.id),
             const SizedBox(height: 12),
@@ -377,6 +382,88 @@ class _SecondaryButton extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// 已结束场次的评分入口。仅当 status==ended + attended + 尚未评分时显示按钮；
+/// 已评分则展示"你已评分：N 星"横条。未登录 / 未参加 / 加载失败一律隐藏。
+class _RatingEntry extends ConsumerWidget {
+  const _RatingEntry({required this.session});
+
+  final Session session;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final attendedAsync = ref.watch(hasAttendedProvider(session.id));
+    final myRatingAsync = ref.watch(myRatingProvider(session.id));
+
+    return attendedAsync.when(
+      loading: () => const SizedBox.shrink(),
+      error: (_, __) => const SizedBox.shrink(),
+      data: (attended) {
+        if (!attended) {
+          return Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AppColors.paper2,
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: AppColors.rule),
+            ),
+            child: Text(
+              '本场已结束',
+              style: GoogleFonts.newsreader(
+                fontSize: 14,
+                color: AppColors.ink3,
+              ),
+            ),
+          );
+        }
+        return myRatingAsync.when(
+          loading: () => const SizedBox.shrink(),
+          error: (_, __) => const SizedBox.shrink(),
+          data: (rating) {
+            if (rating != null) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Row(
+                  children: [
+                    const Icon(Icons.star, size: 18, color: Colors.amber),
+                    const SizedBox(width: 6),
+                    Text('你已评分：${rating.score} 星'),
+                    if (rating.comment != null) ...[
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          '"${rating.comment!}"',
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.grey),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              );
+            }
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: FilledButton.icon(
+                icon: const Icon(Icons.star_outline),
+                label: const Text('为本场评分'),
+                onPressed: () async {
+                  final ok =
+                      await showRatingDialog(context, sessionId: session.id);
+                  if (ok) {
+                    ref.invalidate(
+                      hostAggregateRatingProvider(session.hostId),
+                    );
+                  }
+                },
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }
