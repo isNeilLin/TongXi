@@ -11,6 +11,8 @@ import 'package:tong_xi/features/comment/presentation/widgets/comment_list.dart'
 import 'package:tong_xi/features/profile/data/profile_repository.dart';
 import 'package:tong_xi/features/rating/application/rating_providers.dart';
 import 'package:tong_xi/features/rating/presentation/widgets/rating_dialog.dart';
+import 'package:tong_xi/features/replay/data/replay_repository.dart';
+import 'package:tong_xi/features/replay/presentation/replay_viewer.dart';
 import 'package:tong_xi/features/rsvp/application/rsvp_providers.dart';
 import 'package:tong_xi/features/rsvp/data/rsvp_repository.dart';
 import 'package:tong_xi/features/rsvp/presentation/widgets/rsvp_button.dart';
@@ -264,6 +266,8 @@ class _SessionScaffoldState extends ConsumerState<_SessionScaffold> {
           )
         else if (s.status == SessionStatus.ended) ...[
           _RatingEntry(session: s),
+          const SizedBox(height: 16),
+          _ReplaySection(session: s, isHost: isHost),
         ] else ...[
           if (!isHost) ...[
             RsvpButton(sessionId: s.id),
@@ -293,7 +297,7 @@ class _SessionScaffoldState extends ConsumerState<_SessionScaffold> {
             ),
           ),
         ],
-        const Divider(height: 24),
+        const SizedBox(height: 24),
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Text(
@@ -494,6 +498,38 @@ class _SecondaryButton extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// 已结束场次的回放区块。有回放 → ReplayViewer；host 自己且无回放 → "上传回放"按钮；
+/// 其他（访客 + 无回放）→ 隐藏。仅 status==ended 时才被上层调用，这里不再过滤。
+class _ReplaySection extends ConsumerWidget {
+  const _ReplaySection({required this.session, required this.isHost});
+
+  final Session session;
+  final bool isHost;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(replayBySessionProvider(session.id));
+    return async.when(
+      loading: () => const SizedBox.shrink(),
+      error: (_, __) => const SizedBox.shrink(),
+      data: (r) {
+        if (r != null) {
+          return ReplayViewer(sessionId: session.id);
+        }
+        if (isHost) {
+          return FilledButton.icon(
+            icon: const Icon(Icons.upload),
+            label: const Text('上传回放'),
+            onPressed: () => context
+                .push('/session/${session.id}/replay/upload'),
+          );
+        }
+        return const SizedBox.shrink();
+      },
     );
   }
 }
