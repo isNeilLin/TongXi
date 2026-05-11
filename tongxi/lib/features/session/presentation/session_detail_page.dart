@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tong_xi/config/theme.dart';
+import 'package:tong_xi/core/douban_cover.dart';
 import 'package:tong_xi/features/auth/application/auth_state_provider.dart';
 import 'package:tong_xi/features/comment/application/comment_providers.dart';
 import 'package:tong_xi/features/comment/data/comment_model.dart';
@@ -166,8 +167,11 @@ class _SessionScaffoldState extends ConsumerState<_SessionScaffold> {
           Center(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(6),
-              child: Image.network(s.bookCoverUrl!,
-                  height: 200, fit: BoxFit.cover),
+              child: DoubanCover(
+                url: s.bookCoverUrl!,
+                height: 200,
+                fit: BoxFit.cover,
+              ),
             ),
           ),
         const SizedBox(height: 20),

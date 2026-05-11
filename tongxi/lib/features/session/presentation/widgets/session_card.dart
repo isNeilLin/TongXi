@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tong_xi/config/theme.dart';
+import 'package:tong_xi/core/douban_cover.dart';
 import 'package:tong_xi/features/profile/data/profile_repository.dart';
 import 'package:tong_xi/features/profile/data/user_model.dart';
 import 'package:tong_xi/features/session/data/session_model.dart';
@@ -40,8 +41,12 @@ class SessionCard extends ConsumerWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(4),
                 child: session.bookCoverUrl != null
-                    ? Image.network(session.bookCoverUrl!,
-                        width: 56, height: 78, fit: BoxFit.cover)
+                    ? DoubanCover(
+                        url: session.bookCoverUrl!,
+                        width: 56,
+                        height: 78,
+                        fit: BoxFit.cover,
+                      )
                     : Container(
                         width: 56,
                         height: 78,

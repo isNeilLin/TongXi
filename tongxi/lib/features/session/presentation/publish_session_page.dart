@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:tong_xi/config/theme.dart';
+import 'package:tong_xi/core/douban_cover.dart';
 import 'package:tong_xi/features/auth/application/auth_state_provider.dart';
 import 'package:tong_xi/features/session/application/publish_session_controller.dart';
 import 'package:tong_xi/features/session/application/session_providers.dart';
@@ -99,9 +100,7 @@ class _PublishSessionPageState extends ConsumerState<PublishSessionPage> {
     if (picked == null || !mounted) return;
     setState(() {
       _bookTitle.text = picked.title;
-      if (picked.description != null && picked.description!.isNotEmpty) {
-        _desc.text = picked.description!;
-      }
+      // 豆瓣搜索返回的出版信息只在搜索结果卡里展示，不写入场次简介
       if (picked.thumbnailUrl != null) {
         _existingCoverUrl = picked.thumbnailUrl;
         _coverFile = null;
@@ -852,12 +851,12 @@ class _BookRow extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(4),
               child: book.thumbnailUrl != null
-                  ? Image.network(
-                      book.thumbnailUrl!,
+                  ? DoubanCover(
+                      url: book.thumbnailUrl!,
                       width: 48,
                       height: 68,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
+                      errorBuilder: (_) => Container(
                         width: 48,
                         height: 68,
                         color: AppColors.paper2,
@@ -971,10 +970,10 @@ class _CoverPicker extends StatelessWidget {
     if (coverFile != null) {
       body = Image.file(coverFile!, fit: BoxFit.cover);
     } else if (existingUrl != null) {
-      body = Image.network(
-        existingUrl!,
+      body = DoubanCover(
+        url: existingUrl!,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => _placeholder(),
+        errorBuilder: (_) => _placeholder(),
       );
     } else {
       body = _placeholder();
