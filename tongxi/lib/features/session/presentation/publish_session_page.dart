@@ -761,6 +761,12 @@ class _BookSearchSheetState extends ConsumerState<_BookSearchSheet> {
                           contentPadding: EdgeInsets.zero,
                         ),
                         textInputAction: TextInputAction.search,
+                        onChanged: (v) {
+                          // 输入变动时清空旧结果，等用户回车/点"搜索"再拉新
+                          if (v.trim() != _query && _query.isNotEmpty) {
+                            setState(() => _query = '');
+                          }
+                        },
                         onSubmitted: (v) =>
                             setState(() => _query = v.trim()),
                       ),
@@ -785,7 +791,7 @@ class _BookSearchSheetState extends ConsumerState<_BookSearchSheet> {
               child: _query.isEmpty
                   ? Center(
                       child: Text(
-                        '输入书名开始搜索（来源：Google Books）',
+                        '输入书名开始搜索',
                         style: GoogleFonts.newsreader(
                             fontSize: 13, color: AppColors.ink3),
                       ),
