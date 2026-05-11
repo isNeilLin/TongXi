@@ -57,6 +57,16 @@ class FollowRepository {
     return res.count;
   }
 
+  /// userId 关注的人数（following count）。
+  Future<int> followingCount(String userId) async {
+    final res = await supabase
+        .from('follows')
+        .select('id')
+        .eq('follower_id', userId)
+        .count();
+    return res.count;
+  }
+
   /// 当前用户关注的所有 host_id。未登录返回空列表。
   Future<List<String>> hostsIFollow() async {
     final me = supabase.auth.currentUser;
@@ -65,6 +75,30 @@ class FollowRepository {
         .from('follows')
         .select('host_id')
         .eq('follower_id', me.id);
+    return [
+      for (final r in rows as List) r['host_id'] as String,
+    ];
+  }
+
+  /// hostId 的全部粉丝 user_id 列表。
+  Future<List<String>> followersOf(String hostId) async {
+    final rows = await supabase
+        .from('follows')
+        .select('follower_id')
+        .eq('host_id', hostId)
+        .order('created_at', ascending: false);
+    return [
+      for (final r in rows as List) r['follower_id'] as String,
+    ];
+  }
+
+  /// userId 关注的全部 host_id 列表。
+  Future<List<String>> followingOf(String userId) async {
+    final rows = await supabase
+        .from('follows')
+        .select('host_id')
+        .eq('follower_id', userId)
+        .order('created_at', ascending: false);
     return [
       for (final r in rows as List) r['host_id'] as String,
     ];

@@ -26,14 +26,14 @@ class FollowedSessionsSection extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              padding: const EdgeInsets.fromLTRB(0, 16, 0, 8),
               child: Text(
                 '关注的主讲人即将开场',
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ),
             for (final s in sessions) SessionCard(session: s),
-            const Divider(height: 24),
+            const SizedBox(height: 12),
           ],
         );
       },

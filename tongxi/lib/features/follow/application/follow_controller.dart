@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tong_xi/features/auth/application/auth_state_provider.dart';
 import 'package:tong_xi/features/follow/application/follow_providers.dart';
 import 'package:tong_xi/features/follow/data/follow_repository.dart';
 
@@ -25,11 +26,17 @@ class FollowController extends AsyncNotifier<void> {
       state = AsyncError(result.error!, result.stackTrace ?? StackTrace.current);
       return false;
     }
-    // 成功：刷新该 host 的关注状态、粉丝数，以及我关注的 host 列表（影响发现页 section）
+    // 成功：刷新该 host 的关注状态、粉丝数、粉丝列表，当前用户的关注列表/计数，以及发现页 section
     ref.invalidate(isFollowingProvider(hostId));
     ref.invalidate(followerCountProvider(hostId));
+    ref.invalidate(followersOfProvider(hostId));
     ref.invalidate(hostsIFollowProvider);
     ref.invalidate(followedHostsUpcomingSessionsProvider);
+    final meId = ref.read(currentAuthUserProvider)?.id;
+    if (meId != null) {
+      ref.invalidate(followingCountProvider(meId));
+      ref.invalidate(followingOfProvider(meId));
+    }
     state = const AsyncData(null);
     return result.value ?? false;
   }

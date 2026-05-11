@@ -52,7 +52,6 @@ class CommentList extends StatelessWidget {
               onReply: () => onReply(parent),
               onDelete: () => onDelete(reply),
             ),
-          const Divider(height: 1),
         ],
       ],
     );

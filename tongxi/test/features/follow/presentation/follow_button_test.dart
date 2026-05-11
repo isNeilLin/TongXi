@@ -33,8 +33,17 @@ class _FakeRepo implements FollowRepository {
   Future<int> followerCount(String hostId) async => _following ? 1 : 0;
 
   @override
+  Future<int> followingCount(String userId) async => 0;
+
+  @override
   Future<List<String>> hostsIFollow() async =>
       _following ? const ['host-1'] : const [];
+
+  @override
+  Future<List<String>> followersOf(String hostId) async => const [];
+
+  @override
+  Future<List<String>> followingOf(String userId) async => const [];
 }
 
 Widget _wrap(Widget child, {required List<Override> overrides}) {
@@ -63,6 +72,7 @@ void main() {
       overrides: [
         followRepositoryProvider.overrideWithValue(repo),
         isSignedInProvider.overrideWith((_) => false),
+        currentAuthUserProvider.overrideWith((_) => null),
         isFollowingProvider.overrideWith(
           (ref, hostId) async =>
               ref.read(followRepositoryProvider).isFollowing(hostId),
@@ -86,6 +96,7 @@ void main() {
       overrides: [
         followRepositoryProvider.overrideWithValue(repo),
         isSignedInProvider.overrideWith((_) => true),
+        currentAuthUserProvider.overrideWith((_) => null),
         isFollowingProvider.overrideWith(
           (ref, hostId) async =>
               ref.read(followRepositoryProvider).isFollowing(hostId),
@@ -109,6 +120,7 @@ void main() {
       overrides: [
         followRepositoryProvider.overrideWithValue(repo),
         isSignedInProvider.overrideWith((_) => true),
+        currentAuthUserProvider.overrideWith((_) => null),
         isFollowingProvider.overrideWith(
           (ref, hostId) async =>
               ref.read(followRepositoryProvider).isFollowing(hostId),

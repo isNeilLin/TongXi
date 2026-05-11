@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tong_xi/config/theme.dart';
 
 /// 底部吸附评论输入栏。
 ///
@@ -52,8 +53,8 @@ class _CommentComposerState extends ConsumerState<CommentComposer> {
         top: false,
         child: Container(
           padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + insets),
-          decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: Colors.grey.shade300)),
+          decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: AppColors.rule)),
           ),
           child: const Text('登录后参与讨论'),
         ),
@@ -64,8 +65,8 @@ class _CommentComposerState extends ConsumerState<CommentComposer> {
       top: false,
       child: Container(
         padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + insets),
-        decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: Colors.grey.shade300)),
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: AppColors.rule)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
