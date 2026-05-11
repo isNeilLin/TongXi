@@ -893,10 +893,10 @@ class _BookRow extends StatelessWidget {
                     style: GoogleFonts.newsreader(
                         fontSize: 12, color: AppColors.ink3),
                   ),
-                  if (book.description != null) ...[
+                  if (book.subtitle != null) ...[
                     const SizedBox(height: 4),
                     Text(
-                      book.description!,
+                      book.subtitle!,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.newsreader(

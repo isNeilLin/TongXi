@@ -7,13 +7,16 @@ class BookResult {
   const BookResult({
     required this.title,
     required this.authors,
-    required this.description,
+    required this.subtitle,
     required this.thumbnailUrl,
   });
 
   final String title;
   final List<String> authors;
-  final String? description;
+
+  /// 出版信息简摘（作者 · 年份），展示在搜索结果卡片的副标题位置。
+  /// 不会写入场次简介。
+  final String? subtitle;
   final String? thumbnailUrl;
 }
 
@@ -90,14 +93,14 @@ class BookSearchRepository {
     final year = (m['year'] as String?)?.trim() ?? '';
     final authors = <String>[if (authorName.isNotEmpty) authorName];
 
-    // 豆瓣 suggest 不返回简介，用"作者 · 年份"做占位
-    String? description;
+    // 豆瓣 suggest 只返 author_name + year，拼成"作者 · 年份"做副标题
+    String? subtitle;
     if (authorName.isNotEmpty && year.isNotEmpty) {
-      description = '$authorName · $year';
+      subtitle = '$authorName · $year';
     } else if (authorName.isNotEmpty) {
-      description = authorName;
+      subtitle = authorName;
     } else if (year.isNotEmpty) {
-      description = year;
+      subtitle = year;
     }
 
     // 字段名实测是 pic，不是 img
@@ -110,7 +113,7 @@ class BookSearchRepository {
     return BookResult(
       title: title,
       authors: authors,
-      description: description,
+      subtitle: subtitle,
       thumbnailUrl: cover,
     );
   }
